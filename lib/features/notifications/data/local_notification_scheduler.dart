@@ -26,11 +26,11 @@ class LocalNotificationScheduler implements NotificationScheduler {
   @override
   Future<void> init() async {
     if (_initialized) return;
-    // The timezone database is needed by zonedSchedule.
+    // The timezone database must be loaded and finished before a zone is used.
     tzdata.initializeTimeZones();
-    // No timezone-name package is installed, so UTC is the local location.
-    // This is correct: we always schedule an absolute instant.
-    tz.setLocalLocation(tz.getLocation('UTC'));
+    // UTC is a constant location, so no name lookup is needed. We always pass
+    // an absolute instant, so scheduling in UTC is correct.
+    tz.setLocalLocation(tz.UTC);
 
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),

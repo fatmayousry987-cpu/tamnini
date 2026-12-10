@@ -11,7 +11,14 @@ import 'features/notifications/data/local_notification_scheduler.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+  // The timezone database must be loaded before the scheduler uses a zone.
   tz.initializeTimeZones();
-  await LocalNotificationScheduler().init();
+  try {
+    await LocalNotificationScheduler().init();
+  } catch (error, stackTrace) {
+    // The app must open even when notifications fail.
+    debugPrint('Notification init failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
   runApp(const ProviderScope(child: TamanniApp()));
 }
