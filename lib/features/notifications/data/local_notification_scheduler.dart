@@ -1,0 +1,133 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../../core/time/clock.dart';
+import '../domain/notification_scheduler.dart';
+import 'notification_texts.dart';
+
+/// Schedules with flutter_local_notifications. The OS fires the alarm.
+class LocalNotificationScheduler implements NotificationScheduler {
+  LocalNotificationScheduler([this._clock = const SystemClock()]);
+
+  static const int arrivalCheckId = 1001;
+  static const int testId = 1002;
+
+  static const String channelId = 'arrival_check';
+  static const String channelName = 'تذكير الوصول';
+
+  final Clock _clock;
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  bool _initialized = false;
+
+  @override
+  Future<void> init() async {
+    if (_initialized) return;
+    // The timezone database is needed by zonedSchedule.
+    tzdata.initializeTimeZones();
+    // No timezone-name package is installed, so UTC is the local location.
+    // This is correct: we always schedule an absolute instant.
+    tz.setLocalLocation(tz.getLocation('UTC'));
+
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    );
+    await _plugin.initialize(settings: settings);
+    await _android?.createNotificationChannel(_channel);
+    _initialized = true;
+  }
+
+  @override
+  Future<bool> requestPermissions() async {
+    final android = _android;
+    if (android == null) return false;
+
+    final notificationsAllowed =
+        await android.requestNotificationsPermission() ?? false;
+    await android.requestExactAlarmsPermission();
+
+    return notificationsAllowed;
+  }
+
+  @override
+  Future<void> showNow() async {
+    await _plugin.show(
+      id: testId,
+      title: NotificationTexts.title,
+      body: NotificationTexts.testBody,
+      notificationDetails: _details,
+    );
+  }
+
+  @override
+  Future<void> scheduleArrivalCheck(DateTime endsAtUtc) async {
+    final endsAt = endsAtUtc.toUtc();
+    await cancelArrivalCheck();
+
+    // A time in the past cannot be scheduled, so show it now.
+    if (!endsAt.isAfter(_clock.nowUtc())) {
+      debugPrint('Notification: endsAt is not in the future, showing now');
+      await _plugin.show(
+        id: arrivalCheckId,
+        title: NotificationTexts.title,
+        body: NotificationTexts.body,
+        notificationDetails: _details,
+      );
+      return;
+    }
+
+    final android = _android;
+    final canBeExact = await android?.canScheduleExactNotifications() ?? false;
+    final mode = canBeExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    debugPrint(
+      'Notification: arrival check scheduled in '
+      '${canBeExact ? 'exact' : 'inexact'} mode',
+    );
+
+    await _plugin.zonedSchedule(
+      id: arrivalCheckId,
+      title: NotificationTexts.title,
+      body: NotificationTexts.body,
+      scheduledDate: tz.TZDateTime.from(endsAt, tz.UTC),
+      notificationDetails: _details,
+      androidScheduleMode: mode,
+    );
+  }
+
+  @override
+  Future<void> cancelArrivalCheck() async {
+    await _plugin.cancel(id: arrivalCheckId);
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
+  static const AndroidNotificationDetails _androidDetails =
+      AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: 'تذكير بالوصول بعد نهاية المشوار',
+        importance: Importance.max,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+      );
+
+  static const NotificationDetails _details = NotificationDetails(
+    android: _androidDetails,
+  );
+
+  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+    channelId,
+    channelName,
+    description: 'تذكير بالوصول بعد نهاية المشوار',
+    importance: Importance.max,
+  );
+}
