@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tamnini/features/trip/data/trip_codec.dart';
+import 'package:tamnini/features/trip/domain/trip_state.dart';
+
+void main() {
+  final endsAt = DateTime.utc(2026, 12, 10, 12, 20);
+  final graceEndsAt = DateTime.utc(2026, 12, 10, 12, 21);
+
+  test('codec: active roundtrip keeps endsAt in UTC', () {
+    final raw = TripCodec.encode(TripActive(endsAt: endsAt));
+    final back = TripCodec.decode(raw) as TripActive;
+
+    expect(back.endsAt, endsAt);
+    expect(back.endsAt.isUtc, isTrue);
+    expect(raw[TripCodec.endsAtKey], endsAt.toIso8601String());
+  });
+
+  test('codec: arrivalPending roundtrip keeps graceEndsAt', () {
+    final raw = TripCodec.encode(
+      TripArrivalPending(endsAt: endsAt, graceEndsAt: graceEndsAt),
+    );
+    final back = TripCodec.decode(raw) as TripArrivalPending;
+
+    expect(back.endsAt, endsAt);
+    expect(back.graceEndsAt, graceEndsAt);
+    expect(raw.containsKey(TripCodec.graceEndsAtKey), isTrue);
+  });
+
+  test('codec: arrivalPending without grace leaves the key out', () {
+    final raw = TripCodec.encode(TripArrivalPending(endsAt: endsAt));
+
+    expect(raw.containsKey(TripCodec.graceEndsAtKey), isFalse);
+    expect(
+      (TripCodec.decode(raw) as TripArrivalPending).graceEndsAt,
+      isNull,
+    );
+  });
+
+  test('codec: demo flag survives roundtrip', () {
+    final active = TripCodec.decode(
+      TripCodec.encode(TripActive(endsAt: endsAt, isDemo: true)),
+    ) as TripActive;
+    final pending = TripCodec.decode(
+      TripCodec.encode(
+        TripArrivalPending(
+          endsAt: endsAt,
+          graceEndsAt: graceEndsAt,
+          isDemo: true,
+        ),
+      ),
+    ) as TripArrivalPending;
+
+    expect(active.isDemo, isTrue);
+    expect(pending.isDemo, isTrue);
+  });
+
+  test('codec: idle and confirmed roundtrip', () {
+    expect(TripCodec.decode(TripCodec.encode(const TripIdle())), const TripIdle());
+    expect(
+      TripCodec.decode(TripCodec.encode(const TripConfirmed())),
+      const TripConfirmed(),
+    );
+  });
+
+  test('codec: escalated roundtrip keeps endsAt', () {
+    final back = TripCodec.decode(
+      TripCodec.encode(TripEscalated(endsAt: endsAt)),
+    );
+
+    expect(back, TripEscalated(endsAt: endsAt));
+  });
+
+  test('codec: garbage input returns idle', () {
+    expect(TripCodec.decode(null), const TripIdle());
+    expect(TripCodec.decode('nonsense'), const TripIdle());
+    expect(TripCodec.decode(42), const TripIdle());
+    expect(TripCodec.decode(<Object?>[]), const TripIdle());
+    expect(TripCodec.decode({'type': 'unknown'}), const TripIdle());
+    expect(TripCodec.decode({'noType': true}), const TripIdle());
+  });
+
+  test('codec: missing endsAt returns idle', () {
+    expect(TripCodec.decode({'type': 'active'}), const TripIdle());
+    expect(
+      TripCodec.decode({'type': 'arrivalPending', 'graceEndsAt': graceEndsAt}),
+      const TripIdle(),
+    );
+    expect(TripCodec.decode({'type': 'escalated'}), const TripIdle());
+  });
+
+  test('codec: unparsable date returns idle', () {
+    expect(
+      TripCodec.decode({'type': 'active', 'endsAt': 'not a date'}),
+      const TripIdle(),
+    );
+    expect(
+      TripCodec.decode({'type': 'active', 'endsAt': 123}),
+      const TripIdle(),
+    );
+  });
+}
