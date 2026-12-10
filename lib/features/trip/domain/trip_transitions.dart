@@ -1,0 +1,131 @@
+import '../../../core/config/app_config.dart';
+import 'trip_state.dart';
+
+/// All trip state changes. Pure Dart. Time comes in as a UTC [DateTime].
+abstract final class TripTransitions {
+  /// Starts a trip. Idle, Confirmed and Escalated go to Active.
+  static TripState start(
+    TripState current,
+    Duration duration,
+    DateTime nowUtc, {
+    bool isDemo = false,
+  }) {
+    if (duration <= Duration.zero) {
+      throw ArgumentError.value(duration, 'duration', 'Must be longer than zero');
+    }
+    if (current is TripActive || current is TripArrivalPending) {
+      return current;
+    }
+    return TripActive(endsAt: nowUtc.toUtc().add(duration), isDemo: isDemo);
+  }
+
+  /// Moves Active to ArrivalPending when `endsAt` is reached.
+  static TripState tick(TripState current, DateTime nowUtc) {
+    if (current is TripActive && !nowUtc.isBefore(current.endsAt.toUtc())) {
+      return TripArrivalPending(
+        endsAt: current.endsAt.toUtc(),
+        isDemo: current.isDemo,
+      );
+    }
+    return current;
+  }
+
+  /// Restores a state loaded from storage. `endsAt` is checked first.
+  static TripState restoreFromStorage(
+    TripState restored, {
+    required DateTime nowUtc,
+  }) {
+    return switch (restored) {
+      TripActive(:final endsAt, :final isDemo) => _restore(
+        endsAt: endsAt,
+        isDemo: isDemo,
+        graceEndsAt: null,
+        nowUtc: nowUtc,
+      ),
+      TripArrivalPending(:final endsAt, :final isDemo, :final graceEndsAt) =>
+        _restore(
+          endsAt: endsAt,
+          isDemo: isDemo,
+          graceEndsAt: graceEndsAt,
+          nowUtc: nowUtc,
+        ),
+      _ => restored,
+    };
+  }
+
+  /// The user says she arrived.
+  static TripState confirmArrival(TripState current) {
+    return switch (current) {
+      TripActive() || TripArrivalPending() => const TripConfirmed(),
+      _ => throw StateError('Cannot confirm arrival from $current'),
+    };
+  }
+
+  /// Opens the alert screen.
+  static TripState escalate(TripState current) {
+    return switch (current) {
+      TripActive(:final endsAt) || TripArrivalPending(:final endsAt) =>
+        TripEscalated(endsAt: endsAt.toUtc()),
+      _ => throw StateError('Cannot escalate from $current'),
+    };
+  }
+
+  /// Adds [duration] to the trip and goes back to Active.
+  static TripState extend(
+    TripState current,
+    Duration duration,
+    DateTime nowUtc,
+  ) {
+    return switch (current) {
+      TripActive(:final endsAt, :final isDemo) => TripActive(
+        endsAt: endsAt.toUtc().add(duration),
+        isDemo: isDemo,
+      ),
+      TripArrivalPending(:final endsAt, :final isDemo) => TripActive(
+        endsAt: _later(endsAt.toUtc(), nowUtc).add(duration),
+        isDemo: isDemo,
+      ),
+      _ => throw StateError('Cannot extend from $current'),
+    };
+  }
+
+  /// Stops the trip from any state.
+  static TripState reset(TripState current) => const TripIdle();
+
+  // (a) Early: endsAt is still in the future, so the trip is Active again.
+  // (b) endsAt passed and no grace yet: start the grace period now.
+  // (c) Inside the grace period: keep the state as it is.
+  // (d) Grace passed, or anything else with a past endsAt: Escalated.
+  static TripState _restore({
+    required DateTime endsAt,
+    required bool isDemo,
+    required DateTime? graceEndsAt,
+    required DateTime nowUtc,
+  }) {
+    final ends = endsAt.toUtc();
+    final now = nowUtc.toUtc();
+
+    if (now.isBefore(ends)) {
+      return TripActive(endsAt: ends, isDemo: isDemo);
+    }
+
+    if (graceEndsAt == null) {
+      return TripArrivalPending(
+        endsAt: ends,
+        graceEndsAt: now.add(
+          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+        ),
+        isDemo: isDemo,
+      );
+    }
+
+    final grace = graceEndsAt.toUtc();
+    if (now.isBefore(grace)) {
+      return TripArrivalPending(endsAt: ends, graceEndsAt: grace, isDemo: isDemo);
+    }
+
+    return TripEscalated(endsAt: ends);
+  }
+
+  static DateTime _later(DateTime a, DateTime b) => b.isAfter(a) ? b : a;
+}
