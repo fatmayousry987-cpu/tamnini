@@ -13,6 +13,7 @@ import 'package:tamnini/core/widgets/app_frame.dart';
 import 'package:tamnini/features/arrival_check/presentation/arrival_check_screen.dart';
 import 'package:tamnini/features/contacts/data/contacts_store.dart';
 import 'package:tamnini/features/contacts/domain/contact.dart';
+import 'package:tamnini/features/escalation/data/internet_check.dart';
 import 'package:tamnini/features/escalation/presentation/escalation_screen.dart';
 import 'package:tamnini/features/home/presentation/home_screen.dart';
 import 'package:tamnini/features/settings/data/settings_store.dart';
@@ -22,6 +23,7 @@ import 'package:tamnini/features/trip/domain/trip_state.dart';
 import 'package:tamnini/features/trip/presentation/trip_screen.dart';
 
 import 'fakes/fake_clock.dart';
+import 'fakes/fake_internet_check.dart';
 import 'fakes/fake_notification_scheduler.dart';
 
 const List<Size> _sizes = [
@@ -116,9 +118,10 @@ void main() {
   Widget arrivalScreen() =>
       ArrivalCheckScreen(controller: controller, clock: clock);
 
-  Widget escalationScreen() => EscalationScreen(
+  Widget escalationScreen(InternetCheck internetCheck) => EscalationScreen(
     controller: controller,
     contactsStore: contactsStore,
+    internetCheck: internetCheck,
   );
 
   testWidgets('layout: home fits small phone and tablet', (tester) async {
@@ -175,16 +178,51 @@ void main() {
     }
   });
 
-  testWidgets('layout: escalation fits small phone and tablet', (tester) async {
+  testWidgets('layout: escalation with two channels fits small phone and tablet', (
+    tester,
+  ) async {
     await tester.runAsync(() async {
+      await contactsStore.upsert(
+        const Contact(id: 'c2', name: 'أختي', phone: '01111111111'),
+      );
       await controller.startTrip();
       await controller.escalate();
     });
 
-    for (final size in _sizes) {
-      await pumpScreen(tester, escalationScreen(), size);
-      expect(tester.takeException(), isNull, reason: 'escalation at $size');
-      await disposeScreen(tester);
+    for (final online in const [true, false]) {
+      final check = FakeInternetCheck(online: online);
+      for (final size in _sizes) {
+        await pumpScreen(tester, escalationScreen(check), size);
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'escalation online=$online at $size',
+        );
+
+        // Two contacts, each with WhatsApp and SMS.
+        expect(
+          find.text('واتساب'),
+          findsNWidgets(2),
+          reason: 'whatsapp buttons at $size',
+        );
+        expect(
+          find.text('رسالة SMS'),
+          findsNWidgets(2),
+          reason: 'sms buttons at $size',
+        );
+        expect(
+          find.text(online ? 'فيه نت' : 'مفيش نت: الـ SMS بيشتغل من غير نت'),
+          findsOneWidget,
+          reason: 'internet line at $size',
+        );
+        expect(
+          find.widgetWithText(FilledButton, online ? 'واتساب' : 'رسالة SMS'),
+          findsNWidgets(2),
+          reason: 'preferred button at $size',
+        );
+
+        await disposeScreen(tester);
+      }
     }
   });
 

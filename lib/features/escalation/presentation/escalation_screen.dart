@@ -13,20 +13,26 @@ import '../../../core/widgets/responsive_page.dart';
 import '../../contacts/data/contacts_store.dart';
 import '../../contacts/domain/contact.dart';
 import '../../trip/application/trip_controller.dart';
+import '../data/internet_check.dart';
 import '../domain/escalation_message.dart';
 
 enum _LocationStatus { loading, ready, unavailable }
 
-/// The alert screen. It only prepares a message and opens the messages app.
+/// The alert screen. It only prepares a message and opens WhatsApp or the
+/// messages app. The app never sends anything by itself.
 class EscalationScreen extends StatefulWidget {
   const EscalationScreen({
     super.key,
     required this.controller,
     required this.contactsStore,
+    this.internetCheck = const SocketInternetCheck(),
   });
 
   final TripController controller;
   final ContactsStore contactsStore;
+
+  /// Tests pass a fake here.
+  final InternetCheck internetCheck;
 
   @override
   State<EscalationScreen> createState() => _EscalationScreenState();
@@ -38,15 +44,29 @@ class _EscalationScreenState extends State<EscalationScreen> {
   double? _lng;
   String? _note;
 
+  /// Null while the check runs.
+  bool? _online;
+
   List<Contact> _contacts = const [];
 
   String get _message => EscalationMessage.build(lat: _lat, lng: _lng);
+
+  String get _shortMessage =>
+      EscalationMessage.buildShort(lat: _lat, lng: _lng);
 
   @override
   void initState() {
     super.initState();
     _contacts = widget.contactsStore.loadAll();
     _loadLocation();
+    _checkInternet();
+  }
+
+  Future<void> _checkInternet() async {
+    if (mounted) setState(() => _online = null);
+    final online = await widget.internetCheck.isOnline();
+    if (!mounted) return;
+    setState(() => _online = online);
   }
 
   Future<void> _loadLocation() async {
@@ -103,18 +123,44 @@ class _EscalationScreenState extends State<EscalationScreen> {
     };
   }
 
-  Future<void> _openSms(Contact contact) async {
-    final uri = SmsLink.build(contact.phone, _message);
-    var opened = false;
+  bool get _whatsappPreferred =>
+      preferredChannel(online: _online ?? false) == SendChannel.whatsapp;
+
+  Future<bool> _launch(Uri uri) async {
     try {
-      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
-      opened = false;
+      return false;
     }
-    if (!mounted) return;
-    setState(() {
-      _note = opened ? 'الرسالة جاهزة في الرسائل' : 'تعذر فتح الرسائل';
-    });
+  }
+
+  /// Tries the app link first, then the web link. Shows nothing on failure here.
+  Future<bool> _openWhatsApp(Contact contact) async {
+    if (await _launch(WhatsAppLink.buildApp(contact.phone, _message))) {
+      return true;
+    }
+    return _launch(WhatsAppLink.build(contact.phone, _message));
+  }
+
+  Future<void> _openChannel(Contact contact, SendChannel channel) async {
+    switch (channel) {
+      case SendChannel.whatsapp:
+        final opened = await _openWhatsApp(contact);
+        if (!mounted) return;
+        setState(() {
+          _note = opened
+              ? 'الرسالة جاهزة في واتساب'
+              : 'واتساب مش متاح على الموبايل ده';
+        });
+      case SendChannel.sms:
+        final opened = await _launch(
+          SmsLink.build(contact.phone, _shortMessage),
+        );
+        if (!mounted) return;
+        setState(() {
+          _note = opened ? 'الرسالة جاهزة في الرسائل' : 'تعذر فتح الرسائل';
+        });
+    }
   }
 
   Future<void> _copy() async {
@@ -123,6 +169,13 @@ class _EscalationScreenState extends State<EscalationScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('تم نسخ الرسالة')));
+  }
+
+  String get _internetText {
+    if (_online == null) return 'بنشوف النت...';
+    return _online!
+        ? 'فيه نت'
+        : 'مفيش نت: الـ SMS بيشتغل من غير نت';
   }
 
   @override
@@ -175,6 +228,35 @@ class _EscalationScreenState extends State<EscalationScreen> {
               color: AppColors.textMuted,
             ),
           ),
+          AppGap(AppSpacing.xs),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  _internetText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppText.caption.sp,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+              SizedBox(width: AppSpacing.xs.w),
+              TextButton(
+                onPressed: _checkInternet,
+                style: TextButton.styleFrom(
+                  minimumSize: Size(0, 36.h),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'تحديث',
+                  style: TextStyle(fontSize: AppText.caption.sp),
+                ),
+              ),
+            ],
+          ),
           AppGap(AppSpacing.lg),
           AppCard(
             child: Column(
@@ -203,42 +285,12 @@ class _EscalationScreenState extends State<EscalationScreen> {
                   for (final contact in _contacts)
                     Padding(
                       padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 18.r,
-                            backgroundColor: AppColors.surfaceTint,
-                            child: Icon(
-                              Icons.person_outline,
-                              size: 20.r,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          SizedBox(width: AppSpacing.sm.w),
-                          Expanded(
-                            child: Text(
-                              contact.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: AppText.body.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: AppSpacing.sm.w),
-                          Flexible(
-                            child: TextButton(
-                              onPressed: () => _openSms(contact),
-                              child: Text(
-                                'افتحي رسالة لـ ${contact.name}',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: AppText.caption.sp),
-                              ),
-                            ),
-                          ),
-                        ],
+                      child: _ContactRow(
+                        contact: contact,
+                        whatsappPreferred: _whatsappPreferred,
+                        onWhatsApp: () =>
+                            _openChannel(contact, SendChannel.whatsapp),
+                        onSms: () => _openChannel(contact, SendChannel.sms),
                       ),
                     ),
               ],
@@ -262,6 +314,139 @@ class _EscalationScreenState extends State<EscalationScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// One contact with the two channels. Both buttons always work.
+class _ContactRow extends StatelessWidget {
+  const _ContactRow({
+    required this.contact,
+    required this.whatsappPreferred,
+    required this.onWhatsApp,
+    required this.onSms,
+  });
+
+  final Contact contact;
+  final bool whatsappPreferred;
+  final VoidCallback onWhatsApp;
+  final VoidCallback onSms;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 16.r,
+              backgroundColor: AppColors.surfaceTint,
+              child: Icon(
+                Icons.person_outline,
+                size: 18.r,
+                color: AppColors.primary,
+              ),
+            ),
+            SizedBox(width: AppSpacing.sm.w),
+            Expanded(
+              child: Text(
+                contact.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppText.body.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.text,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.xs.h),
+        Row(
+          children: [
+            Expanded(
+              child: _ChannelButton(
+                label: 'واتساب',
+                icon: Icons.chat_outlined,
+                filled: whatsappPreferred,
+                onPressed: onWhatsApp,
+              ),
+            ),
+            SizedBox(width: AppSpacing.sm.w),
+            Expanded(
+              child: _ChannelButton(
+                label: 'رسالة SMS',
+                icon: Icons.sms_outlined,
+                filled: !whatsappPreferred,
+                onPressed: onSms,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ChannelButton extends StatelessWidget {
+  const _ChannelButton({
+    required this.label,
+    required this.icon,
+    required this.filled,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool filled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = EdgeInsets.symmetric(
+      horizontal: AppSpacing.sm.w,
+      vertical: AppSpacing.sm.h,
+    );
+    final child = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16.r),
+        SizedBox(width: AppSpacing.xs.w),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: AppText.caption.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (filled) {
+      return FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          padding: padding,
+          minimumSize: Size(0, 40.h),
+        ),
+        child: child,
+      );
+    }
+
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        padding: padding,
+        minimumSize: Size(0, 40.h),
+      ),
+      child: child,
     );
   }
 }
