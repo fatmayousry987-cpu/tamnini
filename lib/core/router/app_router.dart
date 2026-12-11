@@ -4,6 +4,8 @@ import '../../features/arrival_check/presentation/arrival_check_screen.dart';
 import '../../features/contacts/data/contacts_store.dart';
 import '../../features/escalation/presentation/escalation_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/onboarding/presentation/permissions_screen.dart';
 import '../../features/notifications/domain/notification_scheduler.dart';
 import '../../features/settings/data/settings_store.dart';
 import '../../features/trip/application/trip_controller.dart';
@@ -21,6 +23,28 @@ String routeForTripState(TripState state) {
   };
 }
 
+/// The two first-launch routes.
+const List<String> onboardingLocations = ['/onboarding', '/permissions'];
+
+/// The route the app must show when a trip is idle or confirmed.
+///
+/// A first launch goes to onboarding. A running trip is never interrupted,
+/// so other states keep their own route. Once onboarding is done, the two
+/// onboarding routes fall back to the normal route of the state.
+String routeForStart(
+  TripState state,
+  bool onboardingDone,
+  String location,
+) {
+  final normal = routeForTripState(state);
+  final startable = state is TripIdle || state is TripConfirmed;
+
+  if (!onboardingDone && startable) {
+    return onboardingLocations.contains(location) ? location : '/onboarding';
+  }
+  return normal;
+}
+
 /// Builds the router. Every state change moves the app to its screen.
 GoRouter createRouter({
   required TripController controller,
@@ -33,11 +57,26 @@ GoRouter createRouter({
     initialLocation: '/',
     refreshListenable: controller,
     redirect: (context, state) {
-      final target = routeForTripState(controller.state);
+      final target = routeForStart(
+        controller.state,
+        settingsStore.onboardingDone,
+        state.matchedLocation,
+      );
       if (state.matchedLocation == target) return null;
       return target;
     },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/permissions',
+        builder: (context, state) => PermissionsScreen(
+          notifications: notifications,
+          settingsStore: settingsStore,
+        ),
+      ),
       GoRoute(
         path: '/',
         builder: (context, state) => HomeScreen(

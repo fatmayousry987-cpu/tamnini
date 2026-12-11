@@ -16,6 +16,8 @@ import 'package:tamnini/features/contacts/domain/contact.dart';
 import 'package:tamnini/features/escalation/data/internet_check.dart';
 import 'package:tamnini/features/escalation/presentation/escalation_screen.dart';
 import 'package:tamnini/features/home/presentation/home_screen.dart';
+import 'package:tamnini/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:tamnini/features/onboarding/presentation/permissions_screen.dart';
 import 'package:tamnini/features/settings/data/settings_store.dart';
 import 'package:tamnini/features/trip/application/trip_controller.dart';
 import 'package:tamnini/features/trip/data/trip_store.dart';
@@ -223,6 +225,69 @@ void main() {
 
         await disposeScreen(tester);
       }
+    }
+  });
+
+  testWidgets('layout: onboarding fits small phone and tablet', (tester) async {
+    for (final size in _sizes) {
+      await pumpScreen(tester, const OnboardingScreen(), size);
+      expect(tester.takeException(), isNull, reason: 'onboarding at $size');
+
+      // The first page, its dots and its buttons are on screen.
+      expect(
+        find.text('طمّنيني'),
+        findsOneWidget,
+        reason: 'welcome title at $size',
+      );
+      expect(
+        find.byKey(OnboardingScreen.dotsKey),
+        findsOneWidget,
+        reason: 'dots at $size',
+      );
+      expect(
+        find.byKey(OnboardingScreen.nextKey),
+        findsOneWidget,
+        reason: 'next button at $size',
+      );
+      expect(
+        find.text('تخطّي'),
+        findsOneWidget,
+        reason: 'skip button at $size',
+      );
+
+      await disposeScreen(tester);
+    }
+  });
+
+  testWidgets('layout: permissions fits small phone and tablet', (tester) async {
+    for (final size in _sizes) {
+      await pumpScreen(
+        tester,
+        PermissionsScreen(
+          notifications: scheduler,
+          settingsStore: settingsStore,
+        ),
+        size,
+      );
+      expect(tester.takeException(), isNull, reason: 'permissions at $size');
+
+      expect(
+        find.text('اسمحي بالإشعارات'),
+        findsOneWidget,
+        reason: 'notifications button at $size',
+      );
+      expect(
+        find.text('اسمحي بالموقع'),
+        findsOneWidget,
+        reason: 'location button at $size',
+      );
+      expect(
+        find.text('ابدئي'),
+        findsOneWidget,
+        reason: 'start button at $size',
+      );
+
+      await disposeScreen(tester);
     }
   });
 

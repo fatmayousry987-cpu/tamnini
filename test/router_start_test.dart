@@ -1,0 +1,43 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tamnini/core/router/app_router.dart';
+import 'package:tamnini/features/trip/domain/trip_state.dart';
+
+void main() {
+  final endsAt = DateTime.utc(2026, 12, 11, 12);
+
+  test('start route: first launch with idle goes to onboarding', () {
+    expect(routeForStart(const TripIdle(), false, '/'), '/onboarding');
+    expect(routeForStart(const TripIdle(), false, '/onboarding'), '/onboarding');
+    expect(routeForStart(const TripIdle(), false, '/permissions'), '/permissions');
+
+    // The finish of a trip is also a start point.
+    expect(routeForStart(const TripConfirmed(), false, '/'), '/onboarding');
+  });
+
+  test('start route: finished onboarding with idle goes to home', () {
+    expect(routeForStart(const TripIdle(), true, '/'), '/');
+    expect(routeForStart(const TripConfirmed(), true, '/'), '/');
+  });
+
+  test('start route: an active trip is never sent to onboarding', () {
+    expect(routeForStart(TripActive(endsAt: endsAt), false, '/'), '/trip');
+    expect(
+      routeForStart(TripActive(endsAt: endsAt), false, '/onboarding'),
+      '/trip',
+    );
+    expect(
+      routeForStart(TripArrivalPending(endsAt: endsAt), false, '/'),
+      '/arrival-check',
+    );
+    expect(
+      routeForStart(TripEscalated(endsAt: endsAt), false, '/'),
+      '/escalation',
+    );
+  });
+
+  test('start route: onboarding pages redirect home once finished', () {
+    expect(routeForStart(const TripIdle(), true, '/onboarding'), '/');
+    expect(routeForStart(const TripIdle(), true, '/permissions'), '/');
+    expect(routeForStart(const TripConfirmed(), true, '/permissions'), '/');
+  });
+}

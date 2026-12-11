@@ -1,0 +1,311 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/responsive_page.dart';
+
+/// First-launch pages. Two pages, then the permissions screen.
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
+  static const ValueKey<String> dotsKey = ValueKey<String>('onboarding-dots');
+  static const ValueKey<String> nextKey = ValueKey<String>('onboarding-next');
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final PageController _controller = PageController();
+  int _page = 0;
+
+  static const int _pageCount = 2;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _next() {
+    if (_page >= _pageCount - 1) {
+      context.go('/permissions');
+      return;
+    }
+    _controller.nextPage(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.page.w,
+                vertical: AppSpacing.xs.h,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => context.go('/permissions'),
+                    child: Text(
+                      'تخطّي',
+                      style: TextStyle(fontSize: AppText.body.sp),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: PageView(
+                controller: _controller,
+                onPageChanged: (index) => setState(() => _page = index),
+                children: const [_WelcomePage(), _HowItWorksPage()],
+              ),
+            ),
+            Row(
+              key: OnboardingScreen.dotsKey,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var index = 0; index < _pageCount; index++)
+                  Container(
+                    width: index == _page ? 22.w : 8.w,
+                    height: 8.r,
+                    margin: EdgeInsets.symmetric(horizontal: 3.w),
+                    decoration: BoxDecoration(
+                      color: index == _page
+                          ? AppColors.primary
+                          : AppColors.outline,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.page.w,
+                AppSpacing.lg.h,
+                AppSpacing.page.w,
+                AppSpacing.lg.h,
+              ),
+              child: AppPrimaryButton(
+                key: OnboardingScreen.nextKey,
+                label: _page == _pageCount - 1 ? 'فهمت، نكمّل' : 'يلا نبدأ',
+                onPressed: _next,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Page one: the name and the shield.
+class _WelcomePage extends StatelessWidget {
+  const _WelcomePage();
+
+  @override
+  Widget build(BuildContext context) {
+    return ResponsivePage(
+      centerVertically: true,
+      children: [
+        Icon(Icons.wb_sunny_outlined, size: 34.r, color: AppColors.secondary),
+        AppGap(AppSpacing.md),
+        Text(
+          'طمّنيني',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 42.sp,
+            fontWeight: FontWeight.w900,
+            color: AppColors.primary,
+            height: 1.1,
+          ),
+        ),
+        Center(
+          child: Container(
+            width: 96.w,
+            height: 3.h,
+            decoration: BoxDecoration(
+              color: AppColors.secondary,
+              borderRadius: BorderRadius.circular(2.r),
+            ),
+          ),
+        ),
+        AppGap(AppSpacing.md),
+        Text(
+          'رايحة فين؟ طفّي أهلك',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: AppText.body.sp,
+            color: AppColors.textMuted,
+          ),
+        ),
+        AppGap(AppSpacing.xxl),
+        Center(
+          child: Container(
+            width: 148.r,
+            height: 148.r,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceTint,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Container(
+                width: 100.r,
+                height: 100.r,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.shield_outlined,
+                  size: 48.r,
+                  color: AppColors.onPrimary,
+                ),
+              ),
+            ),
+          ),
+        ),
+        AppGap(AppSpacing.xxl),
+        Text(
+          'اختاري مدة المشوار، وهنطمن أهلك لو اتأخري',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: AppText.body.sp,
+            color: AppColors.text,
+            height: 1.6,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Page two: the three steps of the trip.
+class _HowItWorksPage extends StatelessWidget {
+  const _HowItWorksPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return ResponsivePage(
+      centerVertically: true,
+      children: [
+        Text(
+          'إزاي بيشتغل؟',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: AppText.title.sp,
+            fontWeight: FontWeight.w900,
+            color: AppColors.text,
+          ),
+        ),
+        AppGap(AppSpacing.xl),
+        const _StepCard(
+          number: '١',
+          title: 'ابدئي المشوار',
+          body: 'حددي المدة، والعداد هيبدأ',
+        ),
+        AppGap(AppSpacing.md),
+        const _StepCard(
+          number: '٢',
+          title: 'أكدي إنك وصلتي',
+          body: 'لما العداد يخلص هنسألك: انكِ كويسة؟',
+        ),
+        AppGap(AppSpacing.md),
+        const _StepCard(
+          number: '٣',
+          title: 'لو ماردتيش',
+          body: 'هنفتحلك شاشة فيها زرار واحد، تبعتيه لأهلك',
+        ),
+        AppGap(AppSpacing.xl),
+        Text(
+          'الرسالة دايماً بإيدك: التطبيق يفتح واتساب أو الرسايل، '
+          'وانتي اللي تدوسي إرسال.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: AppText.caption.sp,
+            color: AppColors.primary,
+            height: 1.7,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One numbered step of the second page.
+class _StepCard extends StatelessWidget {
+  const _StepCard({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
+
+  final String number;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Row(
+        children: [
+          Container(
+            width: 40.r,
+            height: 40.r,
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceTint,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                number,
+                style: TextStyle(
+                  fontSize: AppText.subtitle.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: AppSpacing.md.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: AppText.subtitle.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
+                ),
+                Text(
+                  body,
+                  style: TextStyle(
+                    fontSize: AppText.body.sp,
+                    color: AppColors.textMuted,
+                    height: 1.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
