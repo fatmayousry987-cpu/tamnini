@@ -43,6 +43,7 @@ Future<void> main() async {
         controller: controller,
         contactsStore: ContactsStore(HiveBoxes.contactsBox),
         settingsStore: settings,
+        notifications: notifications,
       ),
     ),
   );

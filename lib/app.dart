@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'core/time/clock.dart';
 import 'core/widgets/app_frame.dart';
 import 'features/contacts/data/contacts_store.dart';
+import 'features/notifications/domain/notification_scheduler.dart';
 import 'features/settings/data/settings_store.dart';
 import 'features/trip/application/trip_controller.dart';
 
@@ -18,12 +19,14 @@ class TamanniApp extends StatefulWidget {
     required this.controller,
     required this.contactsStore,
     required this.settingsStore,
+    required this.notifications,
     this.clock = const SystemClock(),
   });
 
   final TripController controller;
   final ContactsStore contactsStore;
   final SettingsStore settingsStore;
+  final NotificationScheduler notifications;
   final Clock clock;
 
   @override
@@ -41,6 +44,7 @@ class _TamanniAppState extends State<TamanniApp> with WidgetsBindingObserver {
       controller: widget.controller,
       contactsStore: widget.contactsStore,
       settingsStore: widget.settingsStore,
+      notifications: widget.notifications,
       clock: widget.clock,
     );
   }

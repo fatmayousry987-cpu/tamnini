@@ -15,7 +15,18 @@ void main() {
         now,
       );
 
-      expect(next, TripActive(endsAt: future));
+      expect(next, TripActive(endsAt: future, startedAt: now));
+    });
+
+    test('transitions: start records startedAt', () {
+      final next = TripTransitions.start(
+        const TripIdle(),
+        const Duration(minutes: 20),
+        now,
+      ) as TripActive;
+
+      expect(next.startedAt, now);
+      expect(next.startedAt!.isUtc, isTrue);
     });
 
     test('start from confirmed goes active', () {
@@ -283,6 +294,23 @@ void main() {
         next,
         TripActive(endsAt: now.add(const Duration(minutes: 15))),
       );
+    });
+
+    test('transitions: extend keeps startedAt', () {
+      final startedAt = now.subtract(const Duration(minutes: 5));
+      final fromActive = TripTransitions.extend(
+        TripActive(endsAt: future, startedAt: startedAt),
+        const Duration(minutes: 10),
+        now,
+      ) as TripActive;
+      final fromPending = TripTransitions.extend(
+        TripArrivalPending(endsAt: past, startedAt: startedAt),
+        const Duration(minutes: 10),
+        now,
+      ) as TripActive;
+
+      expect(fromActive.startedAt, startedAt);
+      expect(fromPending.startedAt, startedAt);
     });
 
     test('extend from idle throws StateError', () {

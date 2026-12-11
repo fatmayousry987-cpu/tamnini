@@ -58,6 +58,25 @@ void main() {
     expect(scheduler.scheduledEndsAt, defaultEndsAt);
   });
 
+  test('controller: start with a chosen duration sets endsAt from it', () async {
+    await controller.startTrip(duration: const Duration(minutes: 35));
+
+    final state = controller.state;
+    expect(state, isA<TripActive>());
+    expect((state as TripActive).endsAt, startTime.add(const Duration(minutes: 35)));
+    expect(state.startedAt, startTime);
+    expect(scheduler.scheduledEndsAt, state.endsAt);
+
+    final demoStart = buildController();
+    await settings.setDemoMode(true);
+    await demoStart.startTrip(duration: const Duration(minutes: 35));
+    final demoState = demoStart.state as TripActive;
+    expect(
+      demoState.endsAt,
+      startTime.add(Duration(seconds: AppConfig.demoTripSeconds)),
+    );
+  });
+
   test('controller: restore with a past endsAt starts the grace once', () async {
     await store.save(TripActive(endsAt: startTime.subtract(const Duration(minutes: 5))));
 

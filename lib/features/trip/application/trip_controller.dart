@@ -52,16 +52,17 @@ class TripController extends ChangeNotifier {
     await _syncNotification();
   }
 
-  /// Starts a trip. The demo mode picks a short duration.
-  Future<void> startTrip() async {
+  /// Starts a trip with [duration], or the remembered trip length.
+  /// Demo mode ignores the picked length and uses the short demo trip.
+  Future<void> startTrip({Duration? duration}) async {
     final isDemo = demoMode;
-    final duration = isDemo
+    final chosen = isDemo
         ? const Duration(seconds: AppConfig.demoTripSeconds)
-        : const Duration(minutes: AppConfig.defaultTripMinutes);
+        : duration ?? Duration(minutes: _settings.tripMinutes);
     await _apply(
       TripTransitions.start(
         _state,
-        duration,
+        chosen,
         _clock.nowUtc(),
         isDemo: isDemo,
       ),

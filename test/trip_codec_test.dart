@@ -36,6 +36,45 @@ void main() {
     );
   });
 
+  test('codec: startedAt roundtrip stays UTC', () {
+    final startedAt = DateTime.utc(2026, 12, 10, 12);
+    final raw = TripCodec.encode(
+      TripActive(endsAt: endsAt, startedAt: startedAt),
+    );
+    final back = TripCodec.decode(raw) as TripActive;
+
+    expect(raw[TripCodec.startedAtKey], startedAt.toIso8601String());
+    expect(back.startedAt, startedAt);
+    expect(back.startedAt!.isUtc, isTrue);
+
+    final pending = TripCodec.decode(
+      TripCodec.encode(
+        TripArrivalPending(endsAt: endsAt, startedAt: startedAt),
+      ),
+    ) as TripArrivalPending;
+    expect(pending.startedAt, startedAt);
+  });
+
+  test('codec: old data without startedAt still loads', () {
+    final active = TripCodec.decode({
+      TripCodec.typeKey: TripCodec.activeType,
+      TripCodec.endsAtKey: endsAt.toIso8601String(),
+      TripCodec.isDemoKey: false,
+    });
+    final pending = TripCodec.decode({
+      TripCodec.typeKey: TripCodec.arrivalPendingType,
+      TripCodec.endsAtKey: endsAt.toIso8601String(),
+      TripCodec.graceEndsAtKey: graceEndsAt.toIso8601String(),
+    });
+
+    expect(active, isA<TripActive>());
+    expect((active as TripActive).startedAt, isNull);
+    expect(active.endsAt, endsAt);
+    expect(pending, isA<TripArrivalPending>());
+    expect((pending as TripArrivalPending).startedAt, isNull);
+    expect(pending.graceEndsAt, graceEndsAt);
+  });
+
   test('codec: demo flag survives roundtrip', () {
     final active = TripCodec.decode(
       TripCodec.encode(TripActive(endsAt: endsAt, isDemo: true)),

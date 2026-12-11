@@ -129,12 +129,12 @@ return escalated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( DateTime endsAt,  bool isDemo)?  active,TResult Function( DateTime endsAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult Function()?  confirmed,TResult Function( DateTime endsAt)?  escalated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)?  active,TResult Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult Function()?  confirmed,TResult Function( DateTime endsAt)?  escalated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TripIdle() when idle != null:
 return idle();case TripActive() when active != null:
-return active(_that.endsAt,_that.isDemo);case TripArrivalPending() when arrivalPending != null:
-return arrivalPending(_that.endsAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed() when confirmed != null:
+return active(_that.endsAt,_that.startedAt,_that.isDemo);case TripArrivalPending() when arrivalPending != null:
+return arrivalPending(_that.endsAt,_that.startedAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed() when confirmed != null:
 return confirmed();case TripEscalated() when escalated != null:
 return escalated(_that.endsAt);case _:
   return orElse();
@@ -154,12 +154,12 @@ return escalated(_that.endsAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( DateTime endsAt,  bool isDemo)  active,required TResult Function( DateTime endsAt,  DateTime? graceEndsAt,  bool isDemo)  arrivalPending,required TResult Function()  confirmed,required TResult Function( DateTime endsAt)  escalated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)  active,required TResult Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)  arrivalPending,required TResult Function()  confirmed,required TResult Function( DateTime endsAt)  escalated,}) {final _that = this;
 switch (_that) {
 case TripIdle():
 return idle();case TripActive():
-return active(_that.endsAt,_that.isDemo);case TripArrivalPending():
-return arrivalPending(_that.endsAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed():
+return active(_that.endsAt,_that.startedAt,_that.isDemo);case TripArrivalPending():
+return arrivalPending(_that.endsAt,_that.startedAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed():
 return confirmed();case TripEscalated():
 return escalated(_that.endsAt);}
 }
@@ -175,12 +175,12 @@ return escalated(_that.endsAt);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( DateTime endsAt,  bool isDemo)?  active,TResult? Function( DateTime endsAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult? Function()?  confirmed,TResult? Function( DateTime endsAt)?  escalated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)?  active,TResult? Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult? Function()?  confirmed,TResult? Function( DateTime endsAt)?  escalated,}) {final _that = this;
 switch (_that) {
 case TripIdle() when idle != null:
 return idle();case TripActive() when active != null:
-return active(_that.endsAt,_that.isDemo);case TripArrivalPending() when arrivalPending != null:
-return arrivalPending(_that.endsAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed() when confirmed != null:
+return active(_that.endsAt,_that.startedAt,_that.isDemo);case TripArrivalPending() when arrivalPending != null:
+return arrivalPending(_that.endsAt,_that.startedAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed() when confirmed != null:
 return confirmed();case TripEscalated() when escalated != null:
 return escalated(_that.endsAt);case _:
   return null;
@@ -226,10 +226,11 @@ String toString() {
 
 
 class TripActive implements TripState {
-  const TripActive({required this.endsAt, this.isDemo = false});
+  const TripActive({required this.endsAt, this.startedAt, this.isDemo = false});
   
 
  final  DateTime endsAt;
+ final  DateTime? startedAt;
 @JsonKey() final  bool isDemo;
 
 /// Create a copy of TripState
@@ -242,18 +243,18 @@ $TripActiveCopyWith<TripActive> get copyWith => _$TripActiveCopyWithImpl<TripAct
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripActive&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.isDemo, isDemo) || other.isDemo == isDemo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripActive&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.isDemo, isDemo) || other.isDemo == isDemo));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,endsAt,isDemo);
+    return Object.hash(runtimeType,endsAt,startedAt,isDemo);
 }
 
 @override
 String toString() {
-    return 'TripState.active(endsAt: $endsAt, isDemo: $isDemo)';
+    return 'TripState.active(endsAt: $endsAt, startedAt: $startedAt, isDemo: $isDemo)';
 }
 
 
@@ -264,7 +265,7 @@ abstract mixin class $TripActiveCopyWith<$Res> implements $TripStateCopyWith<$Re
   factory $TripActiveCopyWith(TripActive value, $Res Function(TripActive) _then) = _$TripActiveCopyWithImpl;
 @useResult
 $Res call({
- DateTime endsAt, bool isDemo
+ DateTime endsAt, DateTime? startedAt, bool isDemo
 });
 
 
@@ -281,10 +282,11 @@ class _$TripActiveCopyWithImpl<$Res>
 
 /// Create a copy of TripState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? endsAt = null,Object? isDemo = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? endsAt = null,Object? startedAt = freezed,Object? isDemo = null,}) {
   return _then(TripActive(
 endsAt: null == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
-as DateTime,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
+as DateTime,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -296,10 +298,11 @@ as bool,
 
 
 class TripArrivalPending implements TripState {
-  const TripArrivalPending({required this.endsAt, this.graceEndsAt, this.isDemo = false});
+  const TripArrivalPending({required this.endsAt, this.startedAt, this.graceEndsAt, this.isDemo = false});
   
 
  final  DateTime endsAt;
+ final  DateTime? startedAt;
  final  DateTime? graceEndsAt;
 @JsonKey() final  bool isDemo;
 
@@ -313,18 +316,18 @@ $TripArrivalPendingCopyWith<TripArrivalPending> get copyWith => _$TripArrivalPen
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripArrivalPending&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.graceEndsAt, graceEndsAt) || other.graceEndsAt == graceEndsAt)&&(identical(other.isDemo, isDemo) || other.isDemo == isDemo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripArrivalPending&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.graceEndsAt, graceEndsAt) || other.graceEndsAt == graceEndsAt)&&(identical(other.isDemo, isDemo) || other.isDemo == isDemo));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,endsAt,graceEndsAt,isDemo);
+    return Object.hash(runtimeType,endsAt,startedAt,graceEndsAt,isDemo);
 }
 
 @override
 String toString() {
-    return 'TripState.arrivalPending(endsAt: $endsAt, graceEndsAt: $graceEndsAt, isDemo: $isDemo)';
+    return 'TripState.arrivalPending(endsAt: $endsAt, startedAt: $startedAt, graceEndsAt: $graceEndsAt, isDemo: $isDemo)';
 }
 
 
@@ -335,7 +338,7 @@ abstract mixin class $TripArrivalPendingCopyWith<$Res> implements $TripStateCopy
   factory $TripArrivalPendingCopyWith(TripArrivalPending value, $Res Function(TripArrivalPending) _then) = _$TripArrivalPendingCopyWithImpl;
 @useResult
 $Res call({
- DateTime endsAt, DateTime? graceEndsAt, bool isDemo
+ DateTime endsAt, DateTime? startedAt, DateTime? graceEndsAt, bool isDemo
 });
 
 
@@ -352,10 +355,11 @@ class _$TripArrivalPendingCopyWithImpl<$Res>
 
 /// Create a copy of TripState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? endsAt = null,Object? graceEndsAt = freezed,Object? isDemo = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? endsAt = null,Object? startedAt = freezed,Object? graceEndsAt = freezed,Object? isDemo = null,}) {
   return _then(TripArrivalPending(
 endsAt: null == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
-as DateTime,graceEndsAt: freezed == graceEndsAt ? _self.graceEndsAt : graceEndsAt // ignore: cast_nullable_to_non_nullable
+as DateTime,startedAt: freezed == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,graceEndsAt: freezed == graceEndsAt ? _self.graceEndsAt : graceEndsAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

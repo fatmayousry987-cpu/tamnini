@@ -108,6 +108,7 @@ void main() {
     controller: controller,
     contactsStore: contactsStore,
     settingsStore: settingsStore,
+    notifications: scheduler,
   );
 
   Widget tripScreen() => TripScreen(controller: controller, clock: clock);
@@ -124,12 +125,29 @@ void main() {
     for (final size in _sizes) {
       await pumpScreen(tester, homeScreen(), size);
       expect(tester.takeException(), isNull, reason: 'home at $size');
+
+      // The duration picker with its stepper and quick choices is on screen.
+      final picker = find.byKey(HomeScreen.durationPickerKey);
+      expect(picker, findsOneWidget, reason: 'picker at $size');
+      expect(
+        find.descendant(of: picker, matching: find.text('دقيقة')),
+        findsOneWidget,
+        reason: 'minutes label at $size',
+      );
+      for (final minutes in const ['١٠', '٢٠', '٣٠', '٤٠']) {
+        expect(
+          find.descendant(of: picker, matching: find.text(minutes)),
+          findsWidgets,
+          reason: 'choice $minutes at $size',
+        );
+      }
+
       await disposeScreen(tester);
     }
   });
 
   testWidgets('layout: trip fits small phone and tablet', (tester) async {
-    await tester.runAsync(controller.startTrip);
+    await tester.runAsync(() => controller.startTrip());
     for (final size in _sizes) {
       await pumpScreen(tester, tripScreen(), size);
       expect(tester.takeException(), isNull, reason: 'trip at $size');

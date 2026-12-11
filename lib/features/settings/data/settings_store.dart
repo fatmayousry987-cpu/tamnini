@@ -1,11 +1,14 @@
 import 'package:hive/hive.dart';
 
+import '../../../core/config/app_config.dart';
+
 /// Reads and writes the app settings.
 class SettingsStore {
   SettingsStore(this._box);
 
   static const String demoModeKey = 'demoMode';
   static const String onboardingDoneKey = 'onboardingDone';
+  static const String tripMinutesKey = 'tripMinutes';
 
   final Box<dynamic> _box;
 
@@ -14,6 +17,17 @@ class SettingsStore {
 
   Future<void> setDemoMode(bool v) async {
     await _box.put(demoModeKey, v);
+  }
+
+  /// Trip length in minutes chosen on the start screen.
+  int get tripMinutes {
+    final value = _box.get(tripMinutesKey);
+    if (value is int && value > 0) return value;
+    return AppConfig.defaultTripMinutes;
+  }
+
+  Future<void> setTripMinutes(int minutes) async {
+    await _box.put(tripMinutesKey, minutes);
   }
 
   /// True when onboarding was finished.

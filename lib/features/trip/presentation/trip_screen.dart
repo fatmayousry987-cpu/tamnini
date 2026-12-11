@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
 import '../application/trip_controller.dart';
 import '../domain/trip_clock.dart';
+import '../domain/trip_progress.dart';
 import '../domain/trip_state.dart';
 
 /// The live trip. Shows the countdown from `endsAt` and the two buttons.
@@ -45,7 +47,7 @@ class _TripScreenState extends State<TripScreen>
       duration: const Duration(seconds: AppConfig.sosHoldSeconds),
     )..addStatusListener(_onHoldStatus);
     _ticker = Stream<int>.periodic(
-      const Duration(seconds: 1),
+      const Duration(milliseconds: 250),
       (count) => count,
     ).listen((_) => _tick());
     _tick();
@@ -143,43 +145,35 @@ class _TripScreenState extends State<TripScreen>
                   ),
                 ),
                 AppGap(AppSpacing.sm),
-                Container(
-                  width: 196.w,
-                  height: 196.w,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceTint,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.primary, width: 6.r),
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              endsAt == null
-                                  ? '٠٠:٠٠'
-                                  : _format(_tripClock.remaining(endsAt)),
-                              textDirection: TextDirection.ltr,
-                              style: TextStyle(
-                                fontSize: AppText.countdown.sp,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'دقيقة',
+                _ProgressRing(
+                  progress: _progress(state),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            endsAt == null
+                                ? '٠٠:٠٠'
+                                : _format(_tripClock.remaining(endsAt)),
+                            textDirection: TextDirection.ltr,
                             style: TextStyle(
-                              fontSize: AppText.caption.sp,
-                              color: AppColors.textMuted,
+                              fontSize: AppText.countdown.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        Text(
+                          'دقيقة',
+                          style: TextStyle(
+                            fontSize: AppText.caption.sp,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -212,6 +206,16 @@ class _TripScreenState extends State<TripScreen>
     );
   }
 
+  /// Ring progress from the start time. Full when there is no start time.
+  double _progress(TripState state) {
+    if (state is! TripActive) return 1;
+    return tripProgress(
+      startedAt: state.startedAt,
+      endsAt: state.endsAt,
+      remaining: _tripClock.remaining(state.endsAt),
+    );
+  }
+
   /// Minutes and seconds in Arabic-Indic digits.
   static String _format(Duration left) {
     final minutes = left.inMinutes.toString().padLeft(2, '0');
@@ -225,6 +229,66 @@ class _TripScreenState extends State<TripScreen>
       buffer.write(index == -1 ? char : arabic[index]);
     }
     return buffer.toString();
+  }
+}
+
+/// The countdown circle. The arc follows the trip progress.
+class _ProgressRing extends StatelessWidget {
+  const _ProgressRing({required this.progress, required this.child});
+
+  final double progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 196.w,
+      height: 196.w,
+      child: CustomPaint(
+        painter: _RingPainter(progress: progress, stroke: 6.r),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+/// Track and arc of the progress ring. State never comes from the arc.
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress, required this.stroke});
+
+  final double progress;
+  final double stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.max(0.0, size.shortestSide / 2 - stroke / 2);
+
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = AppColors.surfaceTint;
+    canvas.drawCircle(center, radius, track);
+
+    if (progress <= 0) return;
+
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = AppColors.primary;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * progress.clamp(0.0, 1.0),
+      false,
+      arc,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.stroke != stroke;
   }
 }
 

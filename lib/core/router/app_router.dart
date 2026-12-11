@@ -4,6 +4,7 @@ import '../../features/arrival_check/presentation/arrival_check_screen.dart';
 import '../../features/contacts/data/contacts_store.dart';
 import '../../features/escalation/presentation/escalation_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/notifications/domain/notification_scheduler.dart';
 import '../../features/settings/data/settings_store.dart';
 import '../../features/trip/application/trip_controller.dart';
 import '../../features/trip/domain/trip_state.dart';
@@ -25,6 +26,7 @@ GoRouter createRouter({
   required TripController controller,
   required ContactsStore contactsStore,
   required SettingsStore settingsStore,
+  required NotificationScheduler notifications,
   required Clock clock,
 }) {
   return GoRouter(
@@ -42,6 +44,7 @@ GoRouter createRouter({
           controller: controller,
           contactsStore: contactsStore,
           settingsStore: settingsStore,
+          notifications: notifications,
         ),
       ),
       GoRoute(

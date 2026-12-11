@@ -2,11 +2,12 @@ import '../domain/trip_state.dart';
 
 /// Turns a [TripState] into a plain Map and back. No Hive, no clock.
 ///
-/// Only `endsAt` and `graceEndsAt` are stored as time.
+/// Only `endsAt`, `startedAt` and `graceEndsAt` are stored as time.
 /// Remaining time is never stored.
 abstract final class TripCodec {
   static const String typeKey = 'type';
   static const String endsAtKey = 'endsAt';
+  static const String startedAtKey = 'startedAt';
   static const String graceEndsAtKey = 'graceEndsAt';
   static const String isDemoKey = 'isDemo';
 
@@ -20,18 +21,28 @@ abstract final class TripCodec {
   static Map<String, dynamic> encode(TripState s) {
     return switch (s) {
       TripIdle() => {typeKey: idleType},
-      TripActive(:final endsAt, :final isDemo) => {
+      TripActive(:final endsAt, :final startedAt, :final isDemo) => {
         typeKey: activeType,
         endsAtKey: endsAt.toUtc().toIso8601String(),
+        if (startedAt != null)
+          startedAtKey: startedAt.toUtc().toIso8601String(),
         isDemoKey: isDemo,
       },
-      TripArrivalPending(:final endsAt, :final graceEndsAt, :final isDemo) => {
-        typeKey: arrivalPendingType,
-        endsAtKey: endsAt.toUtc().toIso8601String(),
-        if (graceEndsAt != null)
-          graceEndsAtKey: graceEndsAt.toUtc().toIso8601String(),
-        isDemoKey: isDemo,
-      },
+      TripArrivalPending(
+        :final endsAt,
+        :final startedAt,
+        :final graceEndsAt,
+        :final isDemo,
+      ) =>
+        {
+          typeKey: arrivalPendingType,
+          endsAtKey: endsAt.toUtc().toIso8601String(),
+          if (startedAt != null)
+            startedAtKey: startedAt.toUtc().toIso8601String(),
+          if (graceEndsAt != null)
+            graceEndsAtKey: graceEndsAt.toUtc().toIso8601String(),
+          isDemoKey: isDemo,
+        },
       TripConfirmed() => {typeKey: confirmedType},
       TripEscalated(:final endsAt) => {
         typeKey: escalatedType,
@@ -52,6 +63,7 @@ abstract final class TripCodec {
     }
 
     final endsAt = _parseUtc(raw[endsAtKey]);
+    final startedAt = _parseUtc(raw[startedAtKey]);
     final isDemo = raw[isDemoKey] == true;
 
     switch (type) {
@@ -61,12 +73,17 @@ abstract final class TripCodec {
         return const TripConfirmed();
       case activeType:
         if (endsAt == null) return const TripIdle();
-        return TripActive(endsAt: endsAt, isDemo: isDemo);
+        return TripActive(
+          endsAt: endsAt,
+          startedAt: startedAt,
+          isDemo: isDemo,
+        );
       case arrivalPendingType:
         if (endsAt == null) return const TripIdle();
         final graceEndsAt = _parseUtc(raw[graceEndsAtKey]);
         return TripArrivalPending(
           endsAt: endsAt,
+          startedAt: startedAt,
           graceEndsAt: graceEndsAt,
           isDemo: isDemo,
         );

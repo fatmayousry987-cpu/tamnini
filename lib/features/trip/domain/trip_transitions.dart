@@ -16,7 +16,12 @@ abstract final class TripTransitions {
     if (current is TripActive || current is TripArrivalPending) {
       return current;
     }
-    return TripActive(endsAt: nowUtc.toUtc().add(duration), isDemo: isDemo);
+    final now = nowUtc.toUtc();
+    return TripActive(
+      endsAt: now.add(duration),
+      startedAt: now,
+      isDemo: isDemo,
+    );
   }
 
   /// Moves Active to ArrivalPending when `endsAt` is reached.
@@ -24,6 +29,7 @@ abstract final class TripTransitions {
     if (current is TripActive && !nowUtc.isBefore(current.endsAt.toUtc())) {
       return TripArrivalPending(
         endsAt: current.endsAt.toUtc(),
+        startedAt: current.startedAt,
         isDemo: current.isDemo,
       );
     }
@@ -36,15 +42,22 @@ abstract final class TripTransitions {
     required DateTime nowUtc,
   }) {
     return switch (restored) {
-      TripActive(:final endsAt, :final isDemo) => _restore(
+      TripActive(:final endsAt, :final startedAt, :final isDemo) => _restore(
         endsAt: endsAt,
+        startedAt: startedAt,
         isDemo: isDemo,
         graceEndsAt: null,
         nowUtc: nowUtc,
       ),
-      TripArrivalPending(:final endsAt, :final isDemo, :final graceEndsAt) =>
+      TripArrivalPending(
+        :final endsAt,
+        :final startedAt,
+        :final isDemo,
+        :final graceEndsAt,
+      ) =>
         _restore(
           endsAt: endsAt,
+          startedAt: startedAt,
           isDemo: isDemo,
           graceEndsAt: graceEndsAt,
           nowUtc: nowUtc,
@@ -77,14 +90,17 @@ abstract final class TripTransitions {
     DateTime nowUtc,
   ) {
     return switch (current) {
-      TripActive(:final endsAt, :final isDemo) => TripActive(
+      TripActive(:final endsAt, :final startedAt, :final isDemo) => TripActive(
         endsAt: endsAt.toUtc().add(duration),
+        startedAt: startedAt,
         isDemo: isDemo,
       ),
-      TripArrivalPending(:final endsAt, :final isDemo) => TripActive(
-        endsAt: _later(endsAt.toUtc(), nowUtc).add(duration),
-        isDemo: isDemo,
-      ),
+      TripArrivalPending(:final endsAt, :final startedAt, :final isDemo) =>
+        TripActive(
+          endsAt: _later(endsAt.toUtc(), nowUtc).add(duration),
+          startedAt: startedAt,
+          isDemo: isDemo,
+        ),
       _ => throw StateError('Cannot extend from $current'),
     };
   }
@@ -98,6 +114,7 @@ abstract final class TripTransitions {
   // (d) Grace passed, or anything else with a past endsAt: Escalated.
   static TripState _restore({
     required DateTime endsAt,
+    required DateTime? startedAt,
     required bool isDemo,
     required DateTime? graceEndsAt,
     required DateTime nowUtc,
@@ -106,12 +123,13 @@ abstract final class TripTransitions {
     final now = nowUtc.toUtc();
 
     if (now.isBefore(ends)) {
-      return TripActive(endsAt: ends, isDemo: isDemo);
+      return TripActive(endsAt: ends, startedAt: startedAt, isDemo: isDemo);
     }
 
     if (graceEndsAt == null) {
       return TripArrivalPending(
         endsAt: ends,
+        startedAt: startedAt,
         graceEndsAt: now.add(
           const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
         ),
@@ -121,7 +139,12 @@ abstract final class TripTransitions {
 
     final grace = graceEndsAt.toUtc();
     if (now.isBefore(grace)) {
-      return TripArrivalPending(endsAt: ends, graceEndsAt: grace, isDemo: isDemo);
+      return TripArrivalPending(
+        endsAt: ends,
+        startedAt: startedAt,
+        graceEndsAt: grace,
+        isDemo: isDemo,
+      );
     }
 
     return TripEscalated(endsAt: ends);
