@@ -2,17 +2,65 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 
-import 'core/config/app_config.dart';
-import 'features/notifications/data/local_notification_scheduler.dart';
-import 'features/notifications/domain/notification_scheduler.dart';
+import 'core/router/app_router.dart';
+import 'core/time/clock.dart';
+import 'features/contacts/data/contacts_store.dart';
+import 'features/settings/data/settings_store.dart';
+import 'features/trip/application/trip_controller.dart';
 
-class TamanniApp extends StatelessWidget {
-  const TamanniApp({super.key});
+class TamanniApp extends StatefulWidget {
+  const TamanniApp({
+    super.key,
+    required this.controller,
+    required this.contactsStore,
+    required this.settingsStore,
+    this.clock = const SystemClock(),
+  });
+
+  final TripController controller;
+  final ContactsStore contactsStore;
+  final SettingsStore settingsStore;
+  final Clock clock;
+
+  @override
+  State<TamanniApp> createState() => _TamanniAppState();
+}
+
+class _TamanniAppState extends State<TamanniApp> with WidgetsBindingObserver {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _router = createRouter(
+      controller: widget.controller,
+      contactsStore: widget.contactsStore,
+      settingsStore: widget.settingsStore,
+      clock: widget.clock,
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back to the app is a good moment to restore from storage.
+    if (state == AppLifecycleState.resumed) {
+      widget.controller.restore();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
@@ -28,74 +76,11 @@ class TamanniApp extends StatelessWidget {
         );
       },
       theme: ThemeData(
+        fontFamily: 'Cairo',
         scaffoldBackgroundColor: const Color(0xFFFCF3F1),
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFC23A5E)),
       ),
-      home: const _DebugHome(),
-    );
-  }
-}
-
-// TODO(step5): remove this debug hook with the real start screen.
-class _DebugHome extends StatefulWidget {
-  const _DebugHome();
-
-  @override
-  State<_DebugHome> createState() => _DebugHomeState();
-}
-
-class _DebugHomeState extends State<_DebugHome> {
-  late final NotificationScheduler _scheduler;
-
-  @override
-  void initState() {
-    super.initState();
-    _scheduler = LocalNotificationScheduler();
-    _scheduler.init();
-  }
-
-  Future<void> _run(Future<void> Function() action) async {
-    final allowed = await _scheduler.requestPermissions();
-    if (allowed) {
-      await action();
-    }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          allowed ? 'الإشعارات مسموحة' : 'الإشعارات مرفوضة، فعّليها من الإعدادات',
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('طمّنيني'),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => _run(_scheduler.showNow),
-              child: const Text('اختبار فوري'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => _run(
-                () => _scheduler.scheduleArrivalCheck(
-                  DateTime.now().toUtc().add(
-                    const Duration(seconds: AppConfig.demoTripSeconds),
-                  ),
-                ),
-              ),
-              child: const Text('اختبار بعد ٣٠ ثانية'),
-            ),
-          ],
-        ),
-      ),
+      routerConfig: _router,
     );
   }
 }

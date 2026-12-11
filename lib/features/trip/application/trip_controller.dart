@@ -1,0 +1,135 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../core/config/app_config.dart';
+import '../../../core/time/clock.dart';
+import '../../notifications/domain/notification_scheduler.dart';
+import '../../settings/data/settings_store.dart';
+import '../data/trip_store.dart';
+import '../domain/trip_clock.dart';
+import '../domain/trip_state.dart';
+import '../domain/trip_transitions.dart';
+
+/// Holds the trip state and moves it through [TripTransitions].
+///
+/// No Timer and no system clock: time comes only from the injected [Clock].
+class TripController extends ChangeNotifier {
+  TripController({
+    required TripStore store,
+    required NotificationScheduler scheduler,
+    required Clock clock,
+    required SettingsStore settings,
+  }) {
+    _store = store;
+    _scheduler = scheduler;
+    _clock = clock;
+    _settings = settings;
+    _tripClock = TripClock(clock);
+  }
+
+  late final TripStore _store;
+  late final NotificationScheduler _scheduler;
+  late final Clock _clock;
+  late final SettingsStore _settings;
+  late final TripClock _tripClock;
+
+  TripState _state = const TripIdle();
+
+  TripState get state => _state;
+
+  /// Time math for the screens. Reads from the same [Clock].
+  TripClock get tripClock => _tripClock;
+
+  /// True when the demo trip length is used.
+  bool get demoMode => _settings.demoMode;
+
+  /// Loads the saved state, recomputes it, then sets the notification.
+  Future<void> restore() async {
+    final restored = TripTransitions.restoreFromStorage(
+      _store.load(),
+      nowUtc: _clock.nowUtc(),
+    );
+    await _apply(restored);
+    await _syncNotification();
+  }
+
+  /// Starts a trip. The demo mode picks a short duration.
+  Future<void> startTrip() async {
+    final isDemo = demoMode;
+    final duration = isDemo
+        ? const Duration(seconds: AppConfig.demoTripSeconds)
+        : const Duration(minutes: AppConfig.defaultTripMinutes);
+    await _apply(
+      TripTransitions.start(
+        _state,
+        duration,
+        _clock.nowUtc(),
+        isDemo: isDemo,
+      ),
+    );
+    await _syncNotification();
+  }
+
+  /// Called by the UI when the trip time is over.
+  Future<void> onDue() async {
+    var next = TripTransitions.tick(_state, _clock.nowUtc());
+    if (next is TripArrivalPending && next.graceEndsAt == null) {
+      next = next.copyWith(
+        graceEndsAt: _clock.nowUtc().add(
+          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+        ),
+      );
+    }
+    await _apply(next);
+  }
+
+  /// The user says she arrived.
+  Future<void> confirmArrival() async {
+    await _apply(TripTransitions.confirmArrival(_state));
+    await _scheduler.cancelArrivalCheck();
+  }
+
+  /// Adds time to the trip and schedules the new end.
+  Future<void> extend() async {
+    final isDemo = _settings.demoMode;
+    final duration = isDemo
+        ? const Duration(seconds: AppConfig.demoExtendSeconds)
+        : const Duration(minutes: AppConfig.defaultExtendMinutes);
+    await _apply(
+      TripTransitions.extend(_state, duration, _clock.nowUtc()),
+    );
+    await _scheduler.cancelArrivalCheck();
+    final next = _state;
+    if (next is TripActive) {
+      await _scheduler.scheduleArrivalCheck(next.endsAt);
+    }
+  }
+
+  /// Opens the alert.
+  Future<void> escalate() async {
+    await _apply(TripTransitions.escalate(_state));
+    await _scheduler.cancelArrivalCheck();
+  }
+
+  /// Stops the trip.
+  Future<void> reset() async {
+    await _apply(TripTransitions.reset(_state));
+    await _scheduler.cancelArrivalCheck();
+  }
+
+  /// One place for every state change: save, then tell the listeners.
+  Future<void> _apply(TripState next) async {
+    _state = next;
+    await _store.save(next);
+    notifyListeners();
+  }
+
+  /// Keeps the notification in line with the state.
+  Future<void> _syncNotification() async {
+    final current = _state;
+    if (current is TripActive) {
+      await _scheduler.scheduleArrivalCheck(current.endsAt);
+    } else {
+      await _scheduler.cancelArrivalCheck();
+    }
+  }
+}

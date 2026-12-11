@@ -1,0 +1,131 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:tamnini/core/config/app_config.dart';
+import 'package:tamnini/core/storage/hive_boxes.dart';
+import 'package:tamnini/features/settings/data/settings_store.dart';
+import 'package:tamnini/features/trip/application/trip_controller.dart';
+import 'package:tamnini/features/trip/data/trip_store.dart';
+import 'package:tamnini/features/trip/domain/trip_state.dart';
+
+import 'fakes/fake_clock.dart';
+import 'fakes/fake_notification_scheduler.dart';
+
+void main() {
+  late Directory tempDir;
+  late TripStore store;
+  late SettingsStore settings;
+  late FakeNotificationScheduler scheduler;
+  late FakeClock clock;
+  late TripController controller;
+
+  final startTime = DateTime.utc(2026, 12, 10, 12);
+  final defaultEndsAt = DateTime.utc(2026, 12, 10, 12, 20);
+
+  TripController buildController() {
+    return TripController(
+      store: store,
+      scheduler: scheduler,
+      clock: clock,
+      settings: settings,
+    );
+  }
+
+  setUp(() async {
+    tempDir = Directory.systemTemp.createTempSync('trip_controller_test');
+    await HiveBoxes.initForTest(tempDir.path);
+    store = TripStore(HiveBoxes.tripBox);
+    settings = SettingsStore(HiveBoxes.settingsBox);
+    scheduler = FakeNotificationScheduler();
+    clock = FakeClock(startTime);
+    controller = buildController();
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    tempDir.deleteSync(recursive: true);
+  });
+
+  test('controller: start saves an active trip and schedules the arrival check', () async {
+    await controller.startTrip();
+
+    final state = controller.state;
+    expect(state, isA<TripActive>());
+    expect((state as TripActive).endsAt, defaultEndsAt);
+    expect(store.load(), isA<TripActive>());
+    expect((store.load() as TripActive).endsAt, defaultEndsAt);
+    expect(scheduler.scheduledEndsAt, defaultEndsAt);
+  });
+
+  test('controller: restore with a past endsAt starts the grace once', () async {
+    await store.save(TripActive(endsAt: startTime.subtract(const Duration(minutes: 5))));
+
+    await controller.restore();
+
+    final first = controller.state;
+    expect(first, isA<TripArrivalPending>());
+    final grace = (first as TripArrivalPending).graceEndsAt;
+    expect(grace, startTime.add(const Duration(seconds: AppConfig.arrivalCheckGraceSeconds)));
+
+    // A second restore must keep the same grace end.
+    final second = buildController();
+    await second.restore();
+
+    final restored = second.state;
+    expect(restored, isA<TripArrivalPending>());
+    expect((restored as TripArrivalPending).graceEndsAt, grace);
+    expect(scheduler.scheduledEndsAt, isNull);
+  });
+
+  test('controller: confirm cancels the scheduled check', () async {
+    await controller.startTrip();
+    expect(scheduler.scheduledEndsAt, isNotNull);
+
+    await controller.confirmArrival();
+
+    expect(controller.state, isA<TripConfirmed>());
+    expect(store.load(), isA<TripConfirmed>());
+    expect(scheduler.scheduledEndsAt, isNull);
+  });
+
+  test('controller: extend reschedules with the new endsAt', () async {
+    await controller.startTrip();
+
+    await controller.extend();
+
+    final expected = defaultEndsAt.add(const Duration(minutes: AppConfig.defaultExtendMinutes));
+    final state = controller.state;
+    expect(state, isA<TripActive>());
+    expect((state as TripActive).endsAt, expected);
+    expect(scheduler.scheduledEndsAt, expected);
+  });
+
+  test('controller: escalate cancels the scheduled check', () async {
+    await controller.startTrip();
+
+    await controller.escalate();
+
+    expect(controller.state, isA<TripEscalated>());
+    expect(store.load(), isA<TripEscalated>());
+    expect(scheduler.scheduledEndsAt, isNull);
+  });
+
+  test('controller: a new controller on the same box restores the active trip', () async {
+    await controller.startTrip();
+    await controller.startTrip();
+
+    final second = TripController(
+      store: TripStore(HiveBoxes.tripBox),
+      scheduler: scheduler,
+      clock: clock,
+      settings: settings,
+    );
+    await second.restore();
+
+    final state = second.state;
+    expect(state, isA<TripActive>());
+    expect((state as TripActive).endsAt, defaultEndsAt);
+    expect(scheduler.scheduledEndsAt, defaultEndsAt);
+  });
+}
