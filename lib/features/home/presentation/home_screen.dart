@@ -1,7 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/responsive_page.dart';
 import '../../contacts/data/contacts_store.dart';
 import '../../contacts/domain/contact.dart';
 import '../../settings/data/settings_store.dart';
@@ -75,64 +80,194 @@ class _HomeScreenState extends State<HomeScreen> {
     final isFull = _contacts.length >= ContactsStore.maxContacts;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('طمّنيني')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
+      body: ResponsivePage(
+        centerVertically: true,
+        topPadding: AppSpacing.xxl.h,
         children: [
+          Icon(Icons.wb_sunny_outlined, size: 30.r, color: AppColors.secondary),
+          AppGap(AppSpacing.md),
           Text(
-            'جهات الاتصال',
-            style: Theme.of(context).textTheme.titleMedium,
+            'طمّنيني',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 42.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.primary,
+              height: 1.1,
+            ),
           ),
-          const SizedBox(height: 8),
-          if (_contacts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('ضيفي جهة اتصال الأول'),
-            ),
-          for (final contact in _contacts)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(contact.name),
-              subtitle: Text(
-                contact.phone,
-                textDirection: TextDirection.ltr,
-              ),
-              trailing: IconButton(
-                tooltip: 'حذف',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _deleteContact(contact.id),
+          Center(
+            child: Container(
+              width: 96.w,
+              height: 3.h,
+              decoration: BoxDecoration(
+                color: AppColors.secondary,
+                borderRadius: BorderRadius.circular(2.r),
               ),
             ),
-          if (isFull)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('الحد الأقصى ٣ جهات'),
-            )
-          else
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _addContact,
-                icon: const Icon(Icons.add),
-                label: const Text('ضيفي جهة اتصال'),
-              ),
-            ),
-          const Divider(height: 32),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _demoMode,
-            onChanged: _setDemoMode,
-            title: const Text('وضع العرض (٣٠ ثانية)'),
           ),
-          const Divider(height: 32),
+          AppGap(AppSpacing.md),
+          Text(
+            'رايحة فين؟ طفّي أهلك',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: AppText.body.sp, color: AppColors.textMuted),
+          ),
+          AppGap(AppSpacing.xl),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'جهات الاتصال',
+                        style: TextStyle(
+                          fontSize: AppText.subtitle.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.text,
+                        ),
+                      ),
+                    ),
+                    if (!isFull)
+                      IconButton(
+                        tooltip: 'ضيفي جهة اتصال',
+                        onPressed: _addContact,
+                        icon: const Icon(Icons.add_circle_outline),
+                        color: AppColors.primary,
+                        iconSize: 24.r,
+                      ),
+                  ],
+                ),
+                if (_contacts.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
+                    child: Text(
+                      'ضيفي جهة اتصال الأول',
+                      style: TextStyle(
+                        fontSize: AppText.body.sp,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                for (final contact in _contacts)
+                  _ContactRow(
+                    contact: contact,
+                    onDelete: () => _deleteContact(contact.id),
+                  ),
+                if (isFull)
+                  Padding(
+                    padding: EdgeInsets.only(top: AppSpacing.sm.h),
+                    child: Text(
+                      'الحد الأقصى ٣ جهات',
+                      style: TextStyle(
+                        fontSize: AppText.caption.sp,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          AppGap(AppSpacing.md),
+          AppCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg.w,
+              vertical: AppSpacing.xs.h,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'وضع العرض (٣٠ ثانية)',
+                    style: TextStyle(
+                      fontSize: AppText.body.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+                Switch(
+                  value: _demoMode,
+                  onChanged: _setDemoMode,
+                  activeThumbColor: AppColors.primary,
+                ),
+              ],
+            ),
+          ),
+          AppGap(AppSpacing.xl),
+          AppPrimaryButton(
+            label: 'ابدئي المشوار',
+            onPressed: widget.controller.startTrip,
+          ),
+          AppGap(AppSpacing.md),
           Text(
             'هيبدأ عداد ٢٠ دقيقة، ولو مش واصلة في الوقت هنفتحلك شاشة التنبيه',
-            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.caption.sp,
+              color: AppColors.textMuted,
+              height: 1.6,
+            ),
           ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: widget.controller.startTrip,
-            child: const Text('ابدأ رحلة'),
+        ],
+      ),
+    );
+  }
+}
+
+/// One contact line: name, phone, and a delete button.
+class _ContactRow extends StatelessWidget {
+  const _ContactRow({required this.contact, required this.onDelete});
+
+  final Contact contact;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.xs.h),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18.r,
+            backgroundColor: AppColors.surfaceTint,
+            child: Icon(Icons.person_outline, size: 20.r, color: AppColors.primary),
+          ),
+          SizedBox(width: AppSpacing.md.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  contact.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.body.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.text,
+                  ),
+                ),
+                Text(
+                  contact.phone,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontSize: AppText.caption.sp,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'حذف',
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline),
+            iconSize: 22.r,
+            color: AppColors.textMuted,
           ),
         ],
       ),

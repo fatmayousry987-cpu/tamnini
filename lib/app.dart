@@ -5,7 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
 import 'core/time/clock.dart';
+import 'core/widgets/app_frame.dart';
 import 'features/contacts/data/contacts_store.dart';
 import 'features/settings/data/settings_store.dart';
 import 'features/trip/application/trip_controller.dart';
@@ -69,17 +71,11 @@ class _TamanniAppState extends State<TamanniApp> with WidgetsBindingObserver {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
-      theme: ThemeData(
-        fontFamily: 'Cairo',
-        scaffoldBackgroundColor: const Color(0xFFFCF3F1),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFC23A5E)),
-      ),
+      // The frame caps the width, sets ScreenUtil to the capped box,
+      // clamps the text scale, and sets RTL for the whole app.
+      builder: (context, child) =>
+          AppFrame(child: child ?? const SizedBox.shrink()),
+      theme: buildAppTheme(),
       routerConfig: _router,
     );
   }

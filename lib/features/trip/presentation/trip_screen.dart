@@ -3,9 +3,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/responsive_page.dart';
 import '../application/trip_controller.dart';
 import '../domain/trip_clock.dart';
 import '../domain/trip_state.dart';
@@ -86,35 +91,123 @@ class _TripScreenState extends State<TripScreen>
     final endsAt = state is TripActive ? state.endsAt : null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الرحلة')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (endsAt != null)
-              Text(
-                _format(_tripClock.remaining(endsAt)),
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
+      body: ResponsivePage(
+        topPadding: AppSpacing.md.h,
+        children: [
+          // The map area of the design. No map tiles in this step.
+          AspectRatio(
+            aspectRatio: 1.35,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFEDE5DC),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
               ),
-            const SizedBox(height: 32),
-            FilledButton(
-              onPressed: widget.controller.confirmArrival,
-              child: const Text('وصلت'),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    left: 0,
+                    child: Padding(
+                      padding: EdgeInsets.all(AppSpacing.md.w),
+                      child: const AppPill(
+                        label: 'موقعك بيتسجل عشان يتبعت في الرسالة',
+                        icon: Icons.my_location,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: AppSpacing.xl.h,
+                    right: 0,
+                    left: 0,
+                    child: Icon(
+                      Icons.location_on,
+                      size: 44.r,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: widget.controller.extend,
-              child: const Text('محتاجة وقت إضافي'),
+          ),
+          AppGap(AppSpacing.md),
+          AppCard(
+            padding: EdgeInsets.all(AppSpacing.xl.w),
+            child: Column(
+              children: [
+                Text(
+                  'باقي على الوصول',
+                  style: TextStyle(
+                    fontSize: AppText.body.sp,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                AppGap(AppSpacing.sm),
+                Container(
+                  width: 196.w,
+                  height: 196.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceTint,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.primary, width: 6.r),
+                  ),
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              endsAt == null
+                                  ? '٠٠:٠٠'
+                                  : _format(_tripClock.remaining(endsAt)),
+                              textDirection: TextDirection.ltr,
+                              style: TextStyle(
+                                fontSize: AppText.countdown.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'دقيقة',
+                            style: TextStyle(
+                              fontSize: AppText.caption.sp,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                AppGap(AppSpacing.lg),
+                Center(child: _SosButton(hold: _hold, state: this)),
+                AppGap(AppSpacing.sm),
+                Text(
+                  'اضغطي مطولًا ٣ ثواني',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppText.caption.sp,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                AppGap(AppSpacing.lg),
+                AppPrimaryButton(
+                  label: 'وصلت بالسلامة',
+                  onPressed: widget.controller.confirmArrival,
+                ),
+                AppGap(AppSpacing.md),
+                AppSecondaryButton(
+                  label: 'محتاجة وقت إضافي',
+                  onPressed: widget.controller.extend,
+                ),
+              ],
             ),
-            const SizedBox(height: 40),
-            Center(child: _SosButton(hold: _hold, state: this)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -146,49 +239,59 @@ class _SosButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Column(
-      children: [
-        GestureDetector(
-          onTapDown: (_) => state._startHold(),
-          onTapUp: (_) => state._cancelHold(),
-          onTapCancel: state._cancelHold,
-          child: SizedBox(
-            width: 140,
-            height: 140,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                AnimatedBuilder(
-                  animation: hold,
-                  builder: (context, _) {
-                    return SizedBox(
-                      width: 140,
-                      height: 140,
-                      child: CircularProgressIndicator(
-                        value: hold.value,
-                        strokeWidth: 8,
-                      ),
-                    );
-                  },
-                ),
-                CircleAvatar(
-                  radius: 54,
-                  backgroundColor: colors.error,
-                  child: Text(
-                    'طوارئ',
-                    style: TextStyle(color: colors.onError, fontSize: 18),
+    return GestureDetector(
+      onTapDown: (_) => state._startHold(),
+      onTapUp: (_) => state._cancelHold(),
+      onTapCancel: state._cancelHold,
+      child: SizedBox(
+        width: 124.w,
+        height: 124.w,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: hold,
+              builder: (context, _) {
+                return SizedBox(
+                  width: 124.w,
+                  height: 124.w,
+                  child: CircularProgressIndicator(
+                    value: hold.value,
+                    strokeWidth: 6.r,
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.surfaceTint,
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          ),
+            CircleAvatar(
+              radius: 50.r,
+              backgroundColor: colors.error,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'SOS',
+                    style: TextStyle(
+                      color: colors.onError,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w900,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    'استغاثة',
+                    style: TextStyle(
+                      color: colors.onError,
+                      fontSize: 11.sp,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        Text(
-          'اضغطي مطولًا للطوارئ',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ],
+      ),
     );
   }
 }

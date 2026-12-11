@@ -3,8 +3,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/responsive_page.dart';
 import '../../trip/application/trip_controller.dart';
 import '../../trip/domain/trip_clock.dart';
 import '../../trip/domain/trip_state.dart';
@@ -70,45 +75,103 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
         : null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('تأكيد الوصول')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'وصلتي؟',
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+      body: ResponsivePage(
+        centerVertically: true,
+        children: [
+          Text(
+            'انتِ كويسة؟',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 30.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.primary,
             ),
-            const SizedBox(height: 16),
-            if (graceEndsAt != null)
-              Text(
-                _format(_tripClock.remaining(graceEndsAt)),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displayMedium,
+          ),
+          AppGap(AppSpacing.xl),
+          Center(
+            child: Container(
+              width: 200.w,
+              height: 200.w,
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceTint,
+                shape: BoxShape.circle,
               ),
-            const SizedBox(height: 32),
-            FilledButton(
-              onPressed: widget.controller.confirmArrival,
-              child: const Text('أنا بخير'),
+              child: Center(
+                child: Container(
+                  width: 132.w,
+                  height: 132.w,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.verified_user_outlined,
+                        size: 34.r,
+                        color: AppColors.onPrimary,
+                      ),
+                      AppGap(AppSpacing.xs),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm.w,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            graceEndsAt == null
+                                ? '٠٠:٠٠'
+                                : _format(_tripClock.remaining(graceEndsAt)),
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                              fontSize: 26.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: widget.controller.extend,
-              child: const Text('محتاجة وقت إضافي'),
+          ),
+          AppGap(AppSpacing.xl),
+          Text(
+            'وقت المشوار خلص',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 24.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.text,
             ),
-            const SizedBox(height: 24),
-            Text(
-              'لو ما ردّيتيش هتفتحلك شاشة الطوارئ',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
+          ),
+          AppGap(AppSpacing.sm),
+          Text(
+            'أكدي إنك وصلتي بالسلامة',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.body.sp,
+              color: AppColors.textMuted,
             ),
-          ],
-        ),
+          ),
+          AppGap(AppSpacing.xl),
+          AppPrimaryButton(
+            label: 'أيوه، وصلت',
+            onPressed: widget.controller.confirmArrival,
+          ),
+          AppGap(AppSpacing.md),
+          AppSecondaryButton(
+            label: 'لسه في الطريق · زوّدي الوقت',
+            onPressed: widget.controller.extend,
+          ),
+          AppGap(AppSpacing.lg),
+          const Center(
+            child: AppPill(label: 'هنفتحلك شاشة التنبيه بعد ٥٩ ثانية'),
+          ),
+        ],
       ),
     );
   }

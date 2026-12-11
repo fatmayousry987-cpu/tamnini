@@ -1,0 +1,188 @@
+// ignore_for_file: deprecated_member_use
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:tamnini/core/storage/hive_boxes.dart';
+import 'package:tamnini/core/theme/app_theme.dart';
+import 'package:tamnini/core/widgets/app_frame.dart';
+import 'package:tamnini/features/arrival_check/presentation/arrival_check_screen.dart';
+import 'package:tamnini/features/contacts/data/contacts_store.dart';
+import 'package:tamnini/features/contacts/domain/contact.dart';
+import 'package:tamnini/features/escalation/presentation/escalation_screen.dart';
+import 'package:tamnini/features/home/presentation/home_screen.dart';
+import 'package:tamnini/features/settings/data/settings_store.dart';
+import 'package:tamnini/features/trip/application/trip_controller.dart';
+import 'package:tamnini/features/trip/data/trip_store.dart';
+import 'package:tamnini/features/trip/domain/trip_state.dart';
+import 'package:tamnini/features/trip/presentation/trip_screen.dart';
+
+import 'fakes/fake_clock.dart';
+import 'fakes/fake_notification_scheduler.dart';
+
+const List<Size> _sizes = [
+  Size(320, 568),
+  Size(360, 800),
+  Size(411, 914),
+  Size(600, 960),
+  Size(800, 1280),
+];
+
+void main() {
+  late Directory tempDir;
+  late TripController controller;
+  late FakeNotificationScheduler scheduler;
+  late FakeClock clock;
+  late ContactsStore contactsStore;
+  late SettingsStore settingsStore;
+
+  final startTime = DateTime.utc(2026, 12, 10, 12);
+
+  setUp(() async {
+    tempDir = Directory.systemTemp.createTempSync('layout_test');
+    await HiveBoxes.initForTest(tempDir.path);
+    settingsStore = SettingsStore(HiveBoxes.settingsBox);
+    contactsStore = ContactsStore(HiveBoxes.contactsBox);
+    await contactsStore.upsert(
+      const Contact(id: 'c1', name: 'ماما', phone: '01000000000'),
+    );
+    scheduler = FakeNotificationScheduler();
+    clock = FakeClock(startTime);
+    controller = TripController(
+      store: TripStore(HiveBoxes.tripBox),
+      scheduler: scheduler,
+      clock: clock,
+      settings: settingsStore,
+    );
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    tempDir.deleteSync(recursive: true);
+  });
+
+  /// Pumps [screen] inside the same frame the app uses.
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    Widget screen,
+    Size size,
+  ) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    // A large system text scale: the frame must clamp it to 1.3.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: buildAppTheme(),
+        builder: (context, child) =>
+            AppFrame(child: child ?? const SizedBox.shrink()),
+        home: screen,
+      ),
+    );
+    // Not pumpAndSettle: the trip screens have a periodic ticker.
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  Future<void> disposeScreen(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  }
+
+  Widget homeScreen() => HomeScreen(
+    controller: controller,
+    contactsStore: contactsStore,
+    settingsStore: settingsStore,
+  );
+
+  Widget tripScreen() => TripScreen(controller: controller, clock: clock);
+
+  Widget arrivalScreen() =>
+      ArrivalCheckScreen(controller: controller, clock: clock);
+
+  Widget escalationScreen() => EscalationScreen(
+    controller: controller,
+    contactsStore: contactsStore,
+  );
+
+  testWidgets('layout: home fits small phone and tablet', (tester) async {
+    for (final size in _sizes) {
+      await pumpScreen(tester, homeScreen(), size);
+      expect(tester.takeException(), isNull, reason: 'home at $size');
+      await disposeScreen(tester);
+    }
+  });
+
+  testWidgets('layout: trip fits small phone and tablet', (tester) async {
+    await tester.runAsync(controller.startTrip);
+    for (final size in _sizes) {
+      await pumpScreen(tester, tripScreen(), size);
+      expect(tester.takeException(), isNull, reason: 'trip at $size');
+      await disposeScreen(tester);
+    }
+  });
+
+  testWidgets('layout: arrival check fits small phone and tablet', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await TripStore(HiveBoxes.tripBox).save(
+        TripArrivalPending(
+          endsAt: startTime.subtract(const Duration(minutes: 5)),
+          graceEndsAt: startTime.add(const Duration(seconds: 59)),
+        ),
+      );
+      await controller.restore();
+    });
+
+    for (final size in _sizes) {
+      await pumpScreen(tester, arrivalScreen(), size);
+      expect(tester.takeException(), isNull, reason: 'arrival at $size');
+      await disposeScreen(tester);
+    }
+  });
+
+  testWidgets('layout: escalation fits small phone and tablet', (tester) async {
+    await tester.runAsync(() async {
+      await controller.startTrip();
+      await controller.escalate();
+    });
+
+    for (final size in _sizes) {
+      await pumpScreen(tester, escalationScreen(), size);
+      expect(tester.takeException(), isNull, reason: 'escalation at $size');
+      await disposeScreen(tester);
+    }
+  });
+
+  testWidgets('layout: tablet keeps a phone width', (tester) async {
+    await pumpScreen(tester, homeScreen(), const Size(800, 1280));
+
+    final box = tester.getSize(find.byKey(AppFrame.contentKey));
+    expect(box.width, lessThanOrEqualTo(AppFrame.maxWidth));
+
+    final center = tester.getCenter(find.byKey(AppFrame.contentKey));
+    expect(center.dx, closeTo(400, 1));
+
+    // ScreenUtil must measure the capped box, not the 800 wide window.
+    expect(ScreenUtil().screenWidth, lessThanOrEqualTo(AppFrame.maxWidth));
+    expect(ScreenUtil().scaleWidth, lessThanOrEqualTo(1.4));
+
+    await disposeScreen(tester);
+  });
+}

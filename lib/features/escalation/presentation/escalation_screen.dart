@@ -2,9 +2,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/responsive_page.dart';
 import '../../contacts/data/contacts_store.dart';
 import '../../contacts/domain/contact.dart';
 import '../../trip/application/trip_controller.dart';
@@ -123,50 +128,137 @@ class _EscalationScreenState extends State<EscalationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('محتاجين نطمّن عليكي')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
+      body: ResponsivePage(
+        centerVertically: true,
         children: [
-          Text(
-            _locationText,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(_message),
-            ),
-          ),
-          const SizedBox(height: 24),
-          if (_contacts.isEmpty)
-            const Text('مفيش جهات اتصال محفوظة')
-          else
-            for (final contact in _contacts)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: FilledButton.tonal(
-                  onPressed: () => _openSms(contact),
-                  child: Text('افتحي رسالة لـ ${contact.name}'),
+          Center(
+            child: Container(
+              width: 172.w,
+              height: 172.w,
+              decoration: BoxDecoration(
+                color: AppColors.success.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Container(
+                  width: 118.w,
+                  height: 118.w,
+                  decoration: const BoxDecoration(
+                    color: AppColors.success,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check,
+                    size: 56.r,
+                    color: AppColors.onPrimary,
+                  ),
                 ),
               ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: _copy,
-            child: const Text('نسخ الرسالة'),
+            ),
+          ),
+          AppGap(AppSpacing.xl),
+          Text(
+            'محتاجين نطمّن عليكي',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.title.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.text,
+            ),
+          ),
+          AppGap(AppSpacing.sm),
+          Text(
+            _locationText,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.caption.sp,
+              color: AppColors.textMuted,
+            ),
+          ),
+          AppGap(AppSpacing.lg),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _message,
+                  style: TextStyle(
+                    fontSize: AppText.body.sp,
+                    color: AppColors.text,
+                    height: 1.7,
+                  ),
+                ),
+                AppGap(AppSpacing.md),
+                const Divider(height: 1),
+                AppGap(AppSpacing.md),
+                if (_contacts.isEmpty)
+                  Text(
+                    'مفيش جهات اتصال محفوظة',
+                    style: TextStyle(
+                      fontSize: AppText.body.sp,
+                      color: AppColors.textMuted,
+                    ),
+                  )
+                else
+                  for (final contact in _contacts)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18.r,
+                            backgroundColor: AppColors.surfaceTint,
+                            child: Icon(
+                              Icons.person_outline,
+                              size: 20.r,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          SizedBox(width: AppSpacing.sm.w),
+                          Expanded(
+                            child: Text(
+                              contact.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: AppText.body.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: AppSpacing.sm.w),
+                          Flexible(
+                            child: TextButton(
+                              onPressed: () => _openSms(contact),
+                              child: Text(
+                                'افتحي رسالة لـ ${contact.name}',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: AppText.caption.sp),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+              ],
+            ),
           ),
           if (_note != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _note!,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+            AppGap(AppSpacing.md),
+            Center(
+              child: AppPill(label: _note!, icon: Icons.mark_email_read_outlined),
             ),
           ],
-          const SizedBox(height: 24),
+          AppGap(AppSpacing.xl),
+          AppPrimaryButton(label: 'نسخ الرسالة', onPressed: _copy),
+          AppGap(AppSpacing.md),
           TextButton(
             onPressed: widget.controller.reset,
-            child: const Text('إنهاء'),
+            child: Text(
+              'إنهاء',
+              style: TextStyle(fontSize: AppText.button.sp),
+            ),
           ),
         ],
       ),
