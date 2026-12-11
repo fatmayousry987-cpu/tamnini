@@ -128,4 +128,68 @@ void main() {
     expect((state as TripActive).endsAt, defaultEndsAt);
     expect(scheduler.scheduledEndsAt, defaultEndsAt);
   });
+
+  test('controller: ensure grace sets it once', () async {
+    await store.save(
+      TripArrivalPending(endsAt: startTime.subtract(const Duration(minutes: 5))),
+    );
+    await controller.restore();
+
+    final first = controller.state as TripArrivalPending;
+    final grace = first.graceEndsAt;
+    expect(
+      grace,
+      startTime.add(
+        const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+      ),
+    );
+
+    // A second call must not move the grace end.
+    clock.advance(const Duration(seconds: 5));
+    await controller.ensureGrace();
+
+    final after = controller.state as TripArrivalPending;
+    expect(after.graceEndsAt, grace);
+  });
+
+  test('controller: grace due escalates', () async {
+    await store.save(
+      TripArrivalPending(
+        endsAt: startTime.subtract(const Duration(minutes: 5)),
+        graceEndsAt: startTime.add(
+          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+        ),
+      ),
+    );
+    await controller.restore();
+    expect(controller.state, isA<TripArrivalPending>());
+
+    clock.advance(
+      const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+    );
+    await controller.onGraceDue();
+
+    expect(controller.state, isA<TripEscalated>());
+    expect(store.load(), isA<TripEscalated>());
+  });
+
+  test('controller: grace not due keeps arrival pending', () async {
+    final grace = startTime.add(
+      const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+    );
+    await store.save(
+      TripArrivalPending(
+        endsAt: startTime.subtract(const Duration(minutes: 5)),
+        graceEndsAt: grace,
+      ),
+    );
+    await controller.restore();
+
+    clock.advance(const Duration(seconds: 10));
+    await controller.onGraceDue();
+
+    final state = controller.state;
+    expect(state, isA<TripArrivalPending>());
+    expect((state as TripArrivalPending).graceEndsAt, grace);
+  });
 }

@@ -82,6 +82,29 @@ class TripController extends ChangeNotifier {
     await _apply(next);
   }
 
+  /// Sets the grace end for an arrival check that has none. Idempotent.
+  Future<void> ensureGrace() async {
+    final current = _state;
+    if (current is! TripArrivalPending || current.graceEndsAt != null) return;
+    await _apply(
+      current.copyWith(
+        graceEndsAt: _clock.nowUtc().add(
+          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
+        ),
+      ),
+    );
+  }
+
+  /// Opens the alert when the grace time is over. Does nothing before that.
+  Future<void> onGraceDue() async {
+    final current = _state;
+    if (current is! TripArrivalPending) return;
+    final graceEndsAt = current.graceEndsAt;
+    if (graceEndsAt == null) return;
+    if (!_tripClock.isDue(graceEndsAt)) return;
+    await escalate();
+  }
+
   /// The user says she arrived.
   Future<void> confirmArrival() async {
     await _apply(TripTransitions.confirmArrival(_state));

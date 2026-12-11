@@ -1,11 +1,12 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/arrival_check/presentation/arrival_check_screen.dart';
 import '../../features/contacts/data/contacts_store.dart';
+import '../../features/escalation/presentation/escalation_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/settings/data/settings_store.dart';
 import '../../features/trip/application/trip_controller.dart';
 import '../../features/trip/domain/trip_state.dart';
-import '../../features/trip/presentation/placeholder_screens.dart';
 import '../../features/trip/presentation/trip_screen.dart';
 import '../time/clock.dart';
 
@@ -50,11 +51,15 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: '/arrival-check',
-        builder: (context, state) => const ArrivalCheckPlaceholderScreen(),
+        builder: (context, state) =>
+            ArrivalCheckScreen(controller: controller, clock: clock),
       ),
       GoRoute(
         path: '/escalation',
-        builder: (context, state) => const EscalationPlaceholderScreen(),
+        builder: (context, state) => EscalationScreen(
+          controller: controller,
+          contactsStore: contactsStore,
+        ),
       ),
     ],
   );
