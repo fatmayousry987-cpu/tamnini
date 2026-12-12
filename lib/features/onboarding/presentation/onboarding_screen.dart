@@ -8,10 +8,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
+import '../../settings/data/settings_store.dart';
+import 'name_page.dart';
 
-/// First-launch pages. Two pages, then the permissions screen.
+/// First-launch pages: welcome, her name, how it works. Then the permissions.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, required this.settingsStore});
+
+  final SettingsStore settingsStore;
 
   static const ValueKey<String> dotsKey = ValueKey<String>('onboarding-dots');
   static const ValueKey<String> nextKey = ValueKey<String>('onboarding-next');
@@ -22,18 +26,48 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
+  final TextEditingController _name = TextEditingController();
   int _page = 0;
+  bool _nameError = false;
 
-  static const int _pageCount = 2;
+  static const int _pageCount = 3;
+
+  /// The index of the name page.
+  static const int _namePageIndex = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _name.text = widget.settingsStore.userName;
+  }
 
   @override
   void dispose() {
     _controller.dispose();
+    _name.dispose();
     super.dispose();
   }
 
-  void _next() {
+  /// Saves the name. Returns false when the field is empty.
+  Future<bool> _saveName() async {
+    final name = _name.text.trim();
+    if (name.isEmpty) {
+      setState(() => _nameError = true);
+      return false;
+    }
+    setState(() => _nameError = false);
+    await widget.settingsStore.setUserName(name);
+    return true;
+  }
+
+  Future<void> _next() async {
+    if (_page == _namePageIndex) {
+      final saved = await _saveName();
+      if (!saved || !mounted) return;
+    }
+
     if (_page >= _pageCount - 1) {
+      if (!mounted) return;
       context.go('/permissions');
       return;
     }
@@ -41,6 +75,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
     );
+  }
+
+  Future<void> _skip() async {
+    // A name she typed on the way is kept, even when she skips.
+    if (_name.text.trim().isNotEmpty) {
+      await _saveName();
+    }
+    if (!mounted) return;
+    context.go('/permissions');
   }
 
   @override
@@ -58,7 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: () => context.go('/permissions'),
+                    onPressed: _skip,
                     child: Text(
                       'تخطّي',
                       style: TextStyle(fontSize: AppText.body.sp),
@@ -71,7 +114,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: PageView(
                 controller: _controller,
                 onPageChanged: (index) => setState(() => _page = index),
-                children: const [_WelcomePage(), _HowItWorksPage()],
+                children: [
+                  const _WelcomePage(),
+                  NamePage(
+                    controller: _name,
+                    showError: _nameError,
+                    onSubmitted: _next,
+                  ),
+                  const _HowItWorksPage(),
+                ],
               ),
             ),
             Row(

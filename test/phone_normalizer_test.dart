@@ -30,4 +30,36 @@ void main() {
     expect(PhoneNormalizer.normalize('01 2345'), '012345');
     expect(PhoneNormalizer.normalize(''), '');
   });
+
+  test('phone: an Egyptian mobile is valid', () {
+    for (final number in const [
+      '01012345678',
+      '01112345678',
+      '01212345678',
+      '01512345678',
+      '010 1234 5678',
+      '010-1234-5678',
+      '+201012345678',
+      '+20 101 234 5678',
+      '00201012345678',
+    ]) {
+      expect(PhoneNormalizer.isValidEgyptian(number), isTrue, reason: number);
+    }
+  });
+
+  test('phone: a bad number is not valid', () {
+    for (final number in const [
+      '',
+      '12345',
+      '0101234567',
+      '010123456789',
+      '01312345678',
+      '0223456789',
+      '+201312345678',
+      '+15551234567',
+      'whatsapp',
+    ]) {
+      expect(PhoneNormalizer.isValidEgyptian(number), isFalse, reason: number);
+    }
+  });
 }

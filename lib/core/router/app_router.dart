@@ -4,6 +4,7 @@ import '../../features/arrival_check/presentation/arrival_check_screen.dart';
 import '../../features/contacts/data/contacts_store.dart';
 import '../../features/escalation/presentation/escalation_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/onboarding/presentation/contacts_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/presentation/permissions_screen.dart';
 import '../../features/notifications/domain/notification_scheduler.dart';
@@ -23,8 +24,12 @@ String routeForTripState(TripState state) {
   };
 }
 
-/// The two first-launch routes.
-const List<String> onboardingLocations = ['/onboarding', '/permissions'];
+/// The first-launch routes.
+const List<String> onboardingLocations = [
+  '/onboarding',
+  '/permissions',
+  '/contacts',
+];
 
 /// The route the app must show when a trip is idle or confirmed.
 ///
@@ -68,12 +73,18 @@ GoRouter createRouter({
     routes: [
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        builder: (context, state) =>
+            OnboardingScreen(settingsStore: settingsStore),
       ),
       GoRoute(
         path: '/permissions',
-        builder: (context, state) => PermissionsScreen(
-          notifications: notifications,
+        builder: (context, state) =>
+            PermissionsScreen(notifications: notifications),
+      ),
+      GoRoute(
+        path: '/contacts',
+        builder: (context, state) => ContactsScreen(
+          contactsStore: contactsStore,
           settingsStore: settingsStore,
         ),
       ),

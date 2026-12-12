@@ -16,6 +16,7 @@ import 'package:tamnini/features/contacts/domain/contact.dart';
 import 'package:tamnini/features/escalation/data/internet_check.dart';
 import 'package:tamnini/features/escalation/presentation/escalation_screen.dart';
 import 'package:tamnini/features/home/presentation/home_screen.dart';
+import 'package:tamnini/features/onboarding/presentation/contacts_screen.dart';
 import 'package:tamnini/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:tamnini/features/onboarding/presentation/permissions_screen.dart';
 import 'package:tamnini/features/settings/data/settings_store.dart';
@@ -230,7 +231,11 @@ void main() {
 
   testWidgets('layout: onboarding fits small phone and tablet', (tester) async {
     for (final size in _sizes) {
-      await pumpScreen(tester, const OnboardingScreen(), size);
+      await pumpScreen(
+        tester,
+        OnboardingScreen(settingsStore: settingsStore),
+        size,
+      );
       expect(tester.takeException(), isNull, reason: 'onboarding at $size');
 
       // The first page, its dots and its buttons are on screen.
@@ -263,10 +268,7 @@ void main() {
     for (final size in _sizes) {
       await pumpScreen(
         tester,
-        PermissionsScreen(
-          notifications: scheduler,
-          settingsStore: settingsStore,
-        ),
+        PermissionsScreen(notifications: scheduler),
         size,
       );
       expect(tester.takeException(), isNull, reason: 'permissions at $size');
@@ -282,9 +284,52 @@ void main() {
         reason: 'location button at $size',
       );
       expect(
-        find.text('ابدئي'),
+        find.text('التالي'),
         findsOneWidget,
-        reason: 'start button at $size',
+        reason: 'next button at $size',
+      );
+
+      await disposeScreen(tester);
+    }
+  });
+
+  testWidgets('layout: contacts fits small phone and tablet', (tester) async {
+    await tester.runAsync(
+      () => contactsStore.upsert(
+        const Contact(id: 'c2', name: 'أختي', phone: '01111111111'),
+      ),
+    );
+
+    for (final size in _sizes) {
+      await pumpScreen(
+        tester,
+        ContactsScreen(
+          contactsStore: contactsStore,
+          settingsStore: settingsStore,
+        ),
+        size,
+      );
+      expect(tester.takeException(), isNull, reason: 'contacts at $size');
+
+      expect(
+        find.text('جهات الاتصال'),
+        findsOneWidget,
+        reason: 'title at $size',
+      );
+      expect(
+        find.text('ماما'),
+        findsOneWidget,
+        reason: 'first contact at $size',
+      );
+      expect(
+        find.byKey(ContactsScreen.addKey),
+        findsOneWidget,
+        reason: 'add button at $size',
+      );
+      expect(
+        find.byKey(ContactsScreen.saveKey),
+        findsOneWidget,
+        reason: 'save button at $size',
       );
 
       await disposeScreen(tester);

@@ -10,18 +10,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
 import '../../notifications/domain/notification_scheduler.dart';
-import '../../settings/data/settings_store.dart';
 
 /// Explains the two permissions and asks for them. Nothing here blocks the app.
 class PermissionsScreen extends StatefulWidget {
-  const PermissionsScreen({
-    super.key,
-    required this.notifications,
-    required this.settingsStore,
-  });
+  const PermissionsScreen({super.key, required this.notifications});
 
   final NotificationScheduler notifications;
-  final SettingsStore settingsStore;
 
   @override
   State<PermissionsScreen> createState() => _PermissionsScreenState();
@@ -99,10 +93,9 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     setState(() => _locationOn = allowed);
   }
 
-  Future<void> _finish() async {
-    await widget.settingsStore.setOnboardingDone(true);
-    if (!mounted) return;
-    context.go('/');
+  void _finish() {
+    // Onboarding ends on the contacts screen.
+    context.go('/contacts');
   }
 
   @override
@@ -166,10 +159,10 @@ class _PermissionsScreenState extends State<PermissionsScreen>
             onAsk: _askLocation,
           ),
           AppGap(AppSpacing.xl),
-          AppPrimaryButton(label: 'ابدئي', onPressed: _finish),
+          AppPrimaryButton(label: 'التالي', onPressed: _finish),
           AppGap(AppSpacing.md),
           Text(
-            'ممكن تعملي ده بعدين من الإعدادات',
+            'ممكن تظبطي الصلاحيات بعدين من إعدادات الموبايل',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,

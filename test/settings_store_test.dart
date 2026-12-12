@@ -35,4 +35,19 @@ void main() {
 
     expect(settings.tripMinutes, AppConfig.defaultTripMinutes);
   });
+
+  test('settings: the name is remembered', () async {
+    expect(settings.userName, '');
+
+    await settings.setUserName('  فاطمة ');
+
+    expect(settings.userName, 'فاطمة');
+    expect(SettingsStore(HiveBoxes.settingsBox).userName, 'فاطمة');
+  });
+
+  test('settings: a bad stored name is empty', () async {
+    await HiveBoxes.settingsBox.put(SettingsStore.nameKey, 42);
+
+    expect(settings.userName, '');
+  });
 }
