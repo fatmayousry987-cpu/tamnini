@@ -16,6 +16,7 @@ import '../../settings/data/settings_store.dart';
 import '../../trip/application/trip_controller.dart';
 import '../data/internet_check.dart';
 import '../domain/escalation_message.dart';
+import 'message_ready_screen.dart';
 
 enum _LocationStatus { loading, ready, unavailable }
 
@@ -28,6 +29,7 @@ class EscalationScreen extends StatefulWidget {
     required this.contactsStore,
     required this.settingsStore,
     this.internetCheck = const SocketInternetCheck(),
+    this.launchLink = _launchExternal,
   });
 
   final TripController controller;
@@ -36,6 +38,17 @@ class EscalationScreen extends StatefulWidget {
 
   /// Tests pass a fake here.
   final InternetCheck internetCheck;
+
+  /// Opens a link. Tests pass a fake that reports success.
+  final Future<bool> Function(Uri uri) launchLink;
+
+  static Future<bool> _launchExternal(Uri uri) async {
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   State<EscalationScreen> createState() => _EscalationScreenState();
@@ -51,6 +64,10 @@ class _EscalationScreenState extends State<EscalationScreen> {
   bool? _online;
 
   List<Contact> _contacts = const [];
+
+  /// Set when one contact got the ready message, so the next screen can show.
+  Contact? _readyContact;
+  SendChannel? _readyChannel;
 
   String get _name => widget.settingsStore.userName;
 
@@ -132,13 +149,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
   bool get _whatsappPreferred =>
       preferredChannel(online: _online ?? false) == SendChannel.whatsapp;
 
-  Future<bool> _launch(Uri uri) async {
-    try {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> _launch(Uri uri) => widget.launchLink(uri);
 
   /// Tries the app link first, then the web link. Shows nothing on failure here.
   Future<bool> _openWhatsApp(Contact contact) async {
@@ -148,44 +159,62 @@ class _EscalationScreenState extends State<EscalationScreen> {
     return _launch(WhatsAppLink.build(contact.phone, _message));
   }
 
+  /// Opens the app for [contact]. On success the ready screen shows instead.
   Future<void> _openChannel(Contact contact, SendChannel channel) async {
+    final bool opened;
     switch (channel) {
       case SendChannel.whatsapp:
-        final opened = await _openWhatsApp(contact);
-        if (!mounted) return;
-        setState(() {
-          _note = opened
-              ? 'الرسالة جاهزة في واتساب'
-              : 'واتساب مش متاح على الموبايل ده';
-        });
+        opened = await _openWhatsApp(contact);
       case SendChannel.sms:
-        final opened = await _launch(
-          SmsLink.build(contact.phone, _shortMessage),
-        );
-        if (!mounted) return;
-        setState(() {
-          _note = opened ? 'الرسالة جاهزة في الرسائل' : 'تعذر فتح الرسائل';
-        });
+        opened = await _launch(SmsLink.build(contact.phone, _shortMessage));
     }
+    if (!mounted) return;
+    setState(() {
+      if (opened) {
+        _readyContact = contact;
+        _readyChannel = channel;
+        _note = null;
+      } else {
+        _readyContact = null;
+        _readyChannel = null;
+        _note = channel == SendChannel.whatsapp
+            ? 'واتساب مش متاح على الموبايل ده'
+            : 'تعذر فتح الرسائل';
+      }
+    });
+  }
+
+  /// The ready screen for the contact that just got the message.
+  Widget _readyScreen(Contact contact, SendChannel channel) {
+    return MessageReadyScreen(
+      contact: contact,
+      channel: channel,
+      message: channel == SendChannel.whatsapp ? _message : _shortMessage,
+      onOpenAgain: () => _openChannel(contact, channel),
+      onHome: widget.controller.reset,
+    );
   }
 
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: _message));
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('تم نسخ الرسالة')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('تم نسخ الرسالة')));
   }
 
   String get _internetText {
     if (_online == null) return 'بنشوف النت...';
-    return _online!
-        ? 'فيه نت'
-        : 'مفيش نت: الـ SMS بيشتغل من غير نت';
+    return _online! ? 'فيه نت' : 'مفيش نت: الـ SMS بيشتغل من غير نت';
   }
 
   @override
   Widget build(BuildContext context) {
+    final readyContact = _readyContact;
+    final readyChannel = _readyChannel;
+    if (readyContact != null && readyChannel != null) {
+      return _readyScreen(readyContact, readyChannel);
+    }
+
     return Scaffold(
       body: ResponsivePage(
         centerVertically: true,
@@ -305,7 +334,10 @@ class _EscalationScreenState extends State<EscalationScreen> {
           if (_note != null) ...[
             AppGap(AppSpacing.md),
             Center(
-              child: AppPill(label: _note!, icon: Icons.mark_email_read_outlined),
+              child: AppPill(
+                label: _note!,
+                icon: Icons.mark_email_read_outlined,
+              ),
             ),
           ],
           AppGap(AppSpacing.xl),
@@ -313,10 +345,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
           AppGap(AppSpacing.md),
           TextButton(
             onPressed: widget.controller.reset,
-            child: Text(
-              'إنهاء',
-              style: TextStyle(fontSize: AppText.button.sp),
-            ),
+            child: Text('إنهاء', style: TextStyle(fontSize: AppText.button.sp)),
           ),
         ],
       ),

@@ -15,7 +15,14 @@ void main() {
   test('message: includes the maps link when location exists', () {
     final message = EscalationMessage.build(lat: 30.0444, lng: 31.2357);
 
-    expect(message.contains('https://maps.google.com/?q=30.0444,31.2357'), isTrue);
+    expect(
+      message.contains('https://maps.google.com/?q=30.0444,31.2357'),
+      isTrue,
+    );
+    expect(
+      message.contains('\nhttps://maps.google.com/?q=30.0444,31.2357'),
+      isTrue,
+    );
     expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
   });
 
@@ -24,6 +31,7 @@ void main() {
 
     expect(message.contains('https://maps.google.com'), isFalse);
     expect(message.contains('الموقع مش متاح'), isTrue);
+    expect(message.startsWith(EscalationMessage.mainText), isTrue);
     expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
   });
 
@@ -34,8 +42,14 @@ void main() {
       lng: 31.2357,
     );
 
-    expect(message.startsWith('أنا فاطمة محتاجة مساعدة دلوقتي.'), isTrue);
-    expect(message.contains('https://maps.google.com/?q=30.0444,31.2357'), isTrue);
+    expect(
+      message.startsWith('أنا فاطمة، ${EscalationMessage.mainText}'),
+      isTrue,
+    );
+    expect(
+      message.contains('https://maps.google.com/?q=30.0444,31.2357'),
+      isTrue,
+    );
     expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
   });
 
@@ -44,7 +58,8 @@ void main() {
 
     expect(EscalationMessage.build(name: ''), plain);
     expect(EscalationMessage.build(name: '   '), plain);
-    expect(plain.startsWith('أنا محتاجة مساعدة دلوقتي.'), isTrue);
+    expect(plain.startsWith(EscalationMessage.mainText), isTrue);
+    expect(plain.contains('أنا '), isFalse);
   });
 
   test('message: no forbidden wording', () {

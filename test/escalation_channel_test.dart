@@ -12,7 +12,8 @@ void main() {
     '\u0633\u064a\u062a\u0645',
   ];
 
-  const body = 'محتاجة مساعدة. موقعي: https://maps.google.com/?q=30.04442,31.23571';
+  const body =
+      'محتاجة مساعدة. موقعي: https://maps.google.com/?q=30.04442,31.23571';
 
   test('whatsapp link: number has digits only and text is percent encoded', () {
     final uri = WhatsAppLink.build('0100 000 0000', body);
@@ -44,14 +45,14 @@ void main() {
   });
 
   test('short message: fits one unicode segment with a location', () {
-    final message = EscalationMessage.buildShort(
-      lat: 30.04442,
-      lng: 31.23571,
-    );
+    final message = EscalationMessage.buildShort(lat: 30.04442, lng: 31.23571);
 
     expect(message.length, lessThanOrEqualTo(70));
     expect(message.runes.length, lessThanOrEqualTo(70));
-    expect(message.contains('https://maps.google.com/?q=30.04442,31.23571'), isTrue);
+    expect(
+      message.contains('https://maps.google.com/?q=30.04442,31.23571'),
+      isTrue,
+    );
     expect(message.contains('\n'), isFalse);
   });
 
@@ -59,17 +60,36 @@ void main() {
     final message = EscalationMessage.buildShort();
 
     expect(message.contains('https://maps.google.com'), isFalse);
-    expect(message.contains('محتاجة مساعدة'), isTrue);
+    expect(message.contains('مأكدتش وصولي'), isTrue);
     expect(message.contains('\n'), isFalse);
+  });
+
+  test('short message: carries the whole text with the location link', () {
+    final message = EscalationMessage.buildShort(
+      name: 'فاطمة',
+      lat: 30.04442,
+      lng: 31.23571,
+    );
+
+    expect(message.startsWith(EscalationMessage.shortText), isTrue);
+    expect(
+      message.contains('https://maps.google.com/?q=30.04442,31.23571'),
+      isTrue,
+    );
+    expect(
+      message.runes.length,
+      lessThanOrEqualTo(EscalationMessage.maxShortLength),
+    );
   });
 
   test('short message: keeps the name when it fits', () {
     final message = EscalationMessage.buildShort(name: 'فاطمة');
 
     expect(message.contains('فاطمة'), isTrue);
-    expect(message.runes.length, lessThanOrEqualTo(
-      EscalationMessage.maxShortLength,
-    ));
+    expect(
+      message.runes.length,
+      lessThanOrEqualTo(EscalationMessage.maxShortLength),
+    );
     expect(message.contains('\n'), isFalse);
   });
 
@@ -80,11 +100,15 @@ void main() {
       lng: 31.23571,
     );
 
-    expect(message.runes.length, lessThanOrEqualTo(
-      EscalationMessage.maxShortLength,
-    ));
+    expect(
+      message.runes.length,
+      lessThanOrEqualTo(EscalationMessage.maxShortLength),
+    );
     expect(message.contains('فاطمة'), isFalse);
-    expect(message.contains('https://maps.google.com/?q=30.04442,31.23571'), isTrue);
+    expect(
+      message.contains('https://maps.google.com/?q=30.04442,31.23571'),
+      isTrue,
+    );
   });
 
   test('short message: no forbidden wording', () {

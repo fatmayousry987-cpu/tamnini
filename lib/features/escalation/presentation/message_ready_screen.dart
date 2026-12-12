@@ -1,0 +1,149 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/responsive_page.dart';
+import '../../contacts/domain/contact.dart';
+import '../domain/escalation_message.dart';
+
+/// Shown after WhatsApp or the messages app opened with the ready text.
+///
+/// The app never sends anything. This screen says that she presses send, and
+/// it names the contact the message is for.
+class MessageReadyScreen extends StatelessWidget {
+  const MessageReadyScreen({
+    super.key,
+    required this.contact,
+    required this.channel,
+    required this.message,
+    required this.onOpenAgain,
+    required this.onHome,
+  });
+
+  static const Key againKey = ValueKey<String>('message-ready-again');
+  static const Key homeKey = ValueKey<String>('message-ready-home');
+
+  final Contact contact;
+  final SendChannel channel;
+
+  /// The text the other app received.
+  final String message;
+
+  final VoidCallback onOpenAgain;
+  final VoidCallback onHome;
+
+  bool get _isWhatsApp => channel == SendChannel.whatsapp;
+
+  String get title =>
+      _isWhatsApp ? 'الرسالة جاهزة في واتساب' : 'الرسالة جاهزة في الرسائل';
+
+  String get _appName => _isWhatsApp ? 'واتساب' : 'تطبيق الرسائل';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: ResponsivePage(
+        centerVertically: true,
+        children: [
+          Center(
+            child: Container(
+              width: 132.w,
+              height: 132.w,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceTint,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.mark_email_read_outlined,
+                  size: 56.r,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ),
+          AppGap(AppSpacing.xl),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.title.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColors.text,
+            ),
+          ),
+          AppGap(AppSpacing.sm),
+          Text(
+            'افتحي $_appName ودوسي إرسال بنفسك. إحنا مش بنبعت حاجة عنك.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.body.sp,
+              color: AppColors.textMuted,
+              height: 1.6,
+            ),
+          ),
+          AppGap(AppSpacing.lg),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'الرسالة لـ ${contact.name}',
+                  style: TextStyle(
+                    fontSize: AppText.subtitle.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
+                ),
+                AppGap(AppSpacing.xs),
+                Text(
+                  contact.phone,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontSize: AppText.caption.sp,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                AppGap(AppSpacing.md),
+                const Divider(height: 1),
+                AppGap(AppSpacing.md),
+                Text(
+                  message,
+                  style: TextStyle(
+                    fontSize: AppText.body.sp,
+                    color: AppColors.text,
+                    height: 1.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppGap(AppSpacing.xl),
+          AppPrimaryButton(
+            key: againKey,
+            label: 'افتحي الرسالة تاني',
+            onPressed: onOpenAgain,
+          ),
+          AppGap(AppSpacing.md),
+          AppSecondaryButton(
+            key: homeKey,
+            label: 'الرجوع للرئيسية',
+            onPressed: onHome,
+          ),
+          AppGap(AppSpacing.sm),
+          Center(
+            child: AppPill(
+              label: 'الرسالة جاهزة، والإرسال بإيدك',
+              icon: Icons.touch_app_outlined,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -58,12 +58,18 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 - Secondary button: "أنا بخير، وقفي التنبيه"
 - Bottom strip: "مفيش إرسال تلقائي، انتي اللي بتدوسي إرسال"
 
-**Messages-opened state** (same route, after the SMS app opens):
+**Messages-opened screen** (same route, after WhatsApp or the messages app
+opens):
 
-- Title: "الرسالة جاهزة في الرسائل"
-- Subtitle: "دوسي إرسال جوه تطبيق الرسائل. التنبيه مش بيتبعت لوحده."
-- Shows the message text.
-- Buttons: "أنا بخير، وقفي التنبيه" and "افتحي الرسائل تاني"
+- Title: "الرسالة جاهزة في الرسائل". After WhatsApp opens: "الرسالة جاهزة في واتساب".
+- Subtitle: "افتحي تطبيق الرسائل ودوسي إرسال بنفسك. إحنا مش بنبعت حاجة عنك."
+  (the app name changes with the channel)
+- Card: "الرسالة لـ {contact name}", the number, then the message text.
+- Buttons: "افتحي الرسالة تاني" (opens the same app again) and "الرجوع للرئيسية"
+  (ends the alert).
+- Pill: "الرسالة جاهزة، والإرسال بإيدك"
+- The screen only shows when the app really opened. When it does not open, the
+  alert screen stays and says "تعذر فتح الرسائل" or "واتساب مش متاح على الموبايل ده".
 
 ### `/escalation` in SOS mode
 
@@ -118,10 +124,11 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 
 ## SMS messages
 
-- Normal: "أنا {name} خلصت مشواري ولسه موصلتش. ده آخر موقع ليّا: {mapsLink}"
-- SOS: "أنا {name} محتاجة مساعدة دلوقتي. ده آخر موقع ليّا: {mapsLink}"
-- When the name is empty, the text starts with "أنا محتاجة مساعدة دلوقتي."
-- The short SMS version keeps the name only when the whole text stays inside one
+- Main text: "أنا {name}، مشواري خلص ومأكدتش إني وصلت. اتصلي بيا، ولو ما رديتش شوفي موقعي."
+  The maps link follows on its own line.
+- When the name is empty, the text starts with "مشواري خلص ومأكدتش إني وصلت. اتصلي بيا، ولو ما رديتش شوفي موقعي."
+- Short SMS: "أنا {name}، مأكدتش وصولي. اتصلي بيا." then the maps link.
+- The short SMS keeps the name only when the whole text stays inside one
   segment (70 characters). A long name is dropped, so the text never splits.
 - Maps link: `https://maps.google.com/?q={lat},{lng}`, using the last known location.
 - The app opens the SMS app with `sms:{numbers}?body={encodedMessage}`. Numbers are separated by commas.
