@@ -1,14 +1,21 @@
 /// The escalation text and the SMS link. Pure Dart, no Flutter import.
 abstract final class EscalationMessage {
-  static const String _base = 'أنا محتاجة مساعدة دلوقتي.';
-
   static const String _noLocation = 'الموقع مش متاح دلوقتي.';
 
   static const String _footer = 'رسالة من تطبيق طمّنيني';
 
-  /// The full message. The maps link is added only when a location is known.
-  static String build({double? lat, double? lng}) {
-    final buffer = StringBuffer(_base);
+  /// One SMS segment. The short message never grows past this.
+  static const int maxShortLength = 70;
+
+  /// The name with one space before it, or nothing when there is no name.
+  static String _namePart(String? name) {
+    final clean = name?.trim() ?? '';
+    return clean.isEmpty ? '' : ' $clean';
+  }
+
+  /// The full message. The name and the maps link are added only when known.
+  static String build({String? name, double? lat, double? lng}) {
+    final buffer = StringBuffer('أنا${_namePart(name)} محتاجة مساعدة دلوقتي.');
 
     if (lat != null && lng != null) {
       buffer.write(' ده آخر موقع ليّا: https://maps.google.com/?q=$lat,$lng');
@@ -20,16 +27,27 @@ abstract final class EscalationMessage {
     return buffer.toString();
   }
 
-  static const String _shortBase = 'محتاجة مساعدة.';
-
-  static const String _shortNoLocation = 'محتاجة مساعدة، كلميني حالًا';
-
   /// One short sentence plus the maps link, for an SMS. No sign-off, no emoji.
+  ///
   /// The coordinates keep five decimals, so a usual Egyptian location keeps
-  /// the whole text inside one SMS segment.
-  static String buildShort({double? lat, double? lng}) {
-    if (lat == null || lng == null) return _shortNoLocation;
-    return '$_shortBase موقعي: https://maps.google.com/?q=${_round(lat)},${_round(lng)}';
+  /// the whole text inside one SMS segment. A long name would break that, so
+  /// the name is dropped when the text would pass [maxShortLength].
+  static String buildShort({String? name, double? lat, double? lng}) {
+    final clean = name?.trim() ?? '';
+    final named = clean.isEmpty ? null : clean;
+
+    final message = _shortBody(named, lat, lng);
+    if (named == null || message.runes.length <= maxShortLength) return message;
+    return _shortBody(null, lat, lng);
+  }
+
+  static String _shortBody(String? name, double? lat, double? lng) {
+    final who = name == null ? 'محتاجة مساعدة' : 'أنا $name محتاجة مساعدة';
+    if (lat == null || lng == null) {
+      return '$who، كلميني حالًا';
+    }
+    return '$who. موقعي: '
+        'https://maps.google.com/?q=${_round(lat)},${_round(lng)}';
   }
 
   static String _round(double value) {

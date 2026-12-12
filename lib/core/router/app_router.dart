@@ -112,6 +112,7 @@ GoRouter createRouter({
         builder: (context, state) => EscalationScreen(
           controller: controller,
           contactsStore: contactsStore,
+          settingsStore: settingsStore,
         ),
       ),
     ],

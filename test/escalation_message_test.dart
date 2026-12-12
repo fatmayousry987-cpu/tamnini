@@ -27,9 +27,31 @@ void main() {
     expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
   });
 
+  test('message: includes the name when it is saved', () {
+    final message = EscalationMessage.build(
+      name: 'فاطمة',
+      lat: 30.0444,
+      lng: 31.2357,
+    );
+
+    expect(message.startsWith('أنا فاطمة محتاجة مساعدة دلوقتي.'), isTrue);
+    expect(message.contains('https://maps.google.com/?q=30.0444,31.2357'), isTrue);
+    expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
+  });
+
+  test('message: an empty name keeps the old wording', () {
+    final plain = EscalationMessage.build();
+
+    expect(EscalationMessage.build(name: ''), plain);
+    expect(EscalationMessage.build(name: '   '), plain);
+    expect(plain.startsWith('أنا محتاجة مساعدة دلوقتي.'), isTrue);
+  });
+
   test('message: no forbidden wording', () {
     final messages = [
+      EscalationMessage.build(name: 'فاطمة', lat: 30.0444, lng: 31.2357),
       EscalationMessage.build(lat: 30.0444, lng: 31.2357),
+      EscalationMessage.build(name: 'فاطمة'),
       EscalationMessage.build(),
     ];
 

@@ -124,6 +124,7 @@ void main() {
   Widget escalationScreen(InternetCheck internetCheck) => EscalationScreen(
     controller: controller,
     contactsStore: contactsStore,
+    settingsStore: settingsStore,
     internetCheck: internetCheck,
   );
 

@@ -1,6 +1,6 @@
 # Screens and routes
 
-Last updated: 10 December 2026
+Last updated: 12 December 2026
 
 Images are exported from Figma at 1x PNG and live in `design/`. The file names below match exactly (case-sensitive). `SCREENS.md` is the source of truth for routes and behavior. The images are for layout only.
 
@@ -8,11 +8,11 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 
 | Image                           | Screen (Arabic) | Route            | When it appears                                                                   |
 | ------------------------------- | --------------- | ---------------- | --------------------------------------------------------------------------------- |
-| `O1_Welcome.png`                | الترحيب         | /welcome         | First launch only                                                                 |
-| `O2_Name.png`                   | اسمك إيه؟       | /name            | After welcome. Saves the name used in SMS messages                                |
-| `O3_How_it_works.png`           | إزاي بيشتغل؟    | /how-it-works    | After name                                                                        |
-| `07_Permissions_onboarding.png` | الصلاحيات       | /permissions     | After how-it-works, or when a permission is missing                               |
-| `06_Contacts.png`               | جهات الاتصال    | /contacts        | After permissions, or from Settings                                               |
+| `O1_Welcome.png`                | الترحيب         | /onboarding      | First launch only. Page one of three                                              |
+| `O2_Name.png`                   | اسمك إيه؟       | /onboarding      | Page two. Saves the name used in the messages                                     |
+| `O3_How_it_works.png`           | إزاي بيشتغل؟    | /onboarding      | Page three. Its button goes to /permissions                                       |
+| `07_Permissions_onboarding.png` | الصلاحيات       | /permissions     | After /onboarding                                                                 |
+| `06_Contacts.png`               | جهات الاتصال    | /contacts        | After /permissions. At least one contact is needed to finish onboarding           |
 | `04_Settings.png`               | الإعدادات       | /settings        | Gear icon on the start screen                                                     |
 | `03_Start_trip.png`             | ابدئي المشوار   | /                | Home. Gear and contacts icons in the header                                       |
 | `02_Live_trip.png`              | الرحلة          | /trip            | After "ابدئي المشوار". Map, timer, SOS (3-second hold), "وصلت بالسلامة"           |
@@ -23,10 +23,13 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 
 ## Redirect rules
 
-- No name saved: go to /name.
-- No permissions granted: go to /permissions.
-- No contacts saved: go to /contacts.
-- Otherwise: go to /.
+- Onboarding not finished, and the trip is idle or confirmed: go to /onboarding.
+- Onboarding is one line of screens, in this order: /onboarding (three pages) →
+  /permissions → /contacts → /.
+- Onboarding counts as finished when she presses "حفظ" on /contacts. That button
+  needs at least one contact.
+- A running trip is never interrupted. /trip, /arrival-check and /escalation keep
+  their own route.
 
 ## Trip flow
 
@@ -67,9 +70,31 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 - Title: "محتاجة مساعدة دلوقتي"
 - Same buttons and the SOS message text.
 
+### `/onboarding` (O1, O2, O3)
+
+- Three pages in one `PageView`, with three dots at the bottom.
+- Page one (O1): "طمّنيني", the shield, and "يلا نبدأ".
+- Page two (O2): "اسمك إيه؟", one field, and the note that the name stays on the
+  phone. An empty field shows "اكتبي اسمك الأول". The name is saved in Hive.
+- Page three (O3): the three numbered steps, then "فهمت، نكمّل".
+- "تخطّي" is on the top corner. It goes to /permissions and keeps a name she
+  already typed.
+
+### `/contacts` (06)
+
+- Title: "جهات الاتصال". Up to 3 contacts, typed by her: name and mobile number.
+- The app does not read the phone book. There is no contacts permission, and no
+  text may say or hint that the app reads contacts.
+- "+ إضافة جهة اتصال" opens a form. A bad number shows
+  "اكتبي رقم موبايل مصري، زي ٠١٠١٢٣٤٥٦٧٨".
+- Tapping a row edits it. The trash button deletes it.
+- "حفظ" with no contact shows "ضيفي جهة اتصال واحدة على الأقل" and stays here.
+- The screenshot shows a list of phone contacts with checkboxes. That list is
+  replaced by the contacts she types, because the app has no contacts permission.
+
 ### `/trip` (02)
 
-- Pill above the map: "موقعك بيتسجل عشان يتبعت في الرسالة"
+- No map in the current build.
 - SOS hint under the button: "اضغطي مطوّلاً ٣ ثواني"
 
 ### `/` (03)
@@ -95,6 +120,9 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 
 - Normal: "أنا {name} خلصت مشواري ولسه موصلتش. ده آخر موقع ليّا: {mapsLink}"
 - SOS: "أنا {name} محتاجة مساعدة دلوقتي. ده آخر موقع ليّا: {mapsLink}"
+- When the name is empty, the text starts with "أنا محتاجة مساعدة دلوقتي."
+- The short SMS version keeps the name only when the whole text stays inside one
+  segment (70 characters). A long name is dropped, so the text never splits.
 - Maps link: `https://maps.google.com/?q={lat},{lng}`, using the last known location.
 - The app opens the SMS app with `sms:{numbers}?body={encodedMessage}`. Numbers are separated by commas.
 

@@ -37,6 +37,9 @@ class ContactsScreen extends StatefulWidget {
 class _ContactsScreenState extends State<ContactsScreen> {
   late List<Contact> _contacts;
 
+  /// True after she pressed save with no contact.
+  bool _saveError = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,7 +47,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   void _reload() {
-    setState(() => _contacts = widget.contactsStore.loadAll());
+    setState(() {
+      _contacts = widget.contactsStore.loadAll();
+      _saveError = false;
+    });
   }
 
   Future<void> _add() async {
@@ -86,6 +92,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   Future<void> _finish() async {
+    // The alert needs someone to reach, so one contact is the minimum.
+    if (_contacts.isEmpty) {
+      setState(() => _saveError = true);
+      return;
+    }
     await widget.settingsStore.setOnboardingDone(true);
     if (!mounted) return;
     context.go('/');
@@ -166,6 +177,18 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ),
           ),
           AppGap(AppSpacing.lg),
+          if (_saveError) ...[
+            Text(
+              'ضيفي جهة اتصال واحدة على الأقل',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppText.body.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.error,
+              ),
+            ),
+            AppGap(AppSpacing.sm),
+          ],
           AppPrimaryButton(
             key: ContactsScreen.saveKey,
             label: 'حفظ',

@@ -12,6 +12,7 @@ import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
 import '../../contacts/data/contacts_store.dart';
 import '../../contacts/domain/contact.dart';
+import '../../settings/data/settings_store.dart';
 import '../../trip/application/trip_controller.dart';
 import '../data/internet_check.dart';
 import '../domain/escalation_message.dart';
@@ -25,11 +26,13 @@ class EscalationScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.contactsStore,
+    required this.settingsStore,
     this.internetCheck = const SocketInternetCheck(),
   });
 
   final TripController controller;
   final ContactsStore contactsStore;
+  final SettingsStore settingsStore;
 
   /// Tests pass a fake here.
   final InternetCheck internetCheck;
@@ -49,10 +52,13 @@ class _EscalationScreenState extends State<EscalationScreen> {
 
   List<Contact> _contacts = const [];
 
-  String get _message => EscalationMessage.build(lat: _lat, lng: _lng);
+  String get _name => widget.settingsStore.userName;
+
+  String get _message =>
+      EscalationMessage.build(name: _name, lat: _lat, lng: _lng);
 
   String get _shortMessage =>
-      EscalationMessage.buildShort(lat: _lat, lng: _lng);
+      EscalationMessage.buildShort(name: _name, lat: _lat, lng: _lng);
 
   @override
   void initState() {

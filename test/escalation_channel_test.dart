@@ -63,8 +63,34 @@ void main() {
     expect(message.contains('\n'), isFalse);
   });
 
+  test('short message: keeps the name when it fits', () {
+    final message = EscalationMessage.buildShort(name: 'فاطمة');
+
+    expect(message.contains('فاطمة'), isTrue);
+    expect(message.runes.length, lessThanOrEqualTo(
+      EscalationMessage.maxShortLength,
+    ));
+    expect(message.contains('\n'), isFalse);
+  });
+
+  test('short message: drops the name to stay one segment', () {
+    final message = EscalationMessage.buildShort(
+      name: 'فاطمة',
+      lat: 30.04442,
+      lng: 31.23571,
+    );
+
+    expect(message.runes.length, lessThanOrEqualTo(
+      EscalationMessage.maxShortLength,
+    ));
+    expect(message.contains('فاطمة'), isFalse);
+    expect(message.contains('https://maps.google.com/?q=30.04442,31.23571'), isTrue);
+  });
+
   test('short message: no forbidden wording', () {
     final messages = [
+      EscalationMessage.buildShort(name: 'فاطمة'),
+      EscalationMessage.buildShort(name: 'فاطمة', lat: 30.04442, lng: 31.23571),
       EscalationMessage.buildShort(lat: 30.04442, lng: 31.23571),
       EscalationMessage.buildShort(),
     ];
