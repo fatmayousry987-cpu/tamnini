@@ -606,23 +606,26 @@ class _AddContactDialogState extends State<_AddContactDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('جهة اتصال جديدة'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _name,
-            decoration: const InputDecoration(labelText: 'الاسم'),
-          ),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(
-              labelText: 'رقم الموبايل',
-              errorText: _invalid ? 'اكتبي الاسم والرقم' : null,
+      // Scrolls when the keyboard leaves little space.
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'الاسم'),
             ),
-          ),
-        ],
+            TextField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: 'رقم الموبايل',
+                errorText: _invalid ? 'اكتبي الاسم والرقم' : null,
+              ),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

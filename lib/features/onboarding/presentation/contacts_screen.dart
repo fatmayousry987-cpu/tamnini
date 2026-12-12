@@ -54,10 +54,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   Future<void> _add() async {
-    final contact = await showDialog<Contact>(
-      context: context,
-      builder: (context) => const ContactFormDialog(),
-    );
+    final contact = await showContactForm(context);
     if (contact == null) return;
 
     try {
@@ -71,10 +68,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   Future<void> _edit(Contact contact) async {
-    final changed = await showDialog<Contact>(
-      context: context,
-      builder: (context) => ContactFormDialog(existing: contact),
-    );
+    final changed = await showContactForm(context, existing: contact);
     if (changed == null) return;
     await widget.contactsStore.upsert(changed);
     if (!mounted) return;
@@ -288,12 +282,30 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
+/// Opens the contact form in a bottom sheet that moves up with the keyboard,
+/// so the fields and both buttons stay reachable on every phone.
+Future<Contact?> showContactForm(BuildContext context, {Contact? existing}) {
+  return showModalBottomSheet<Contact>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) => ContactFormDialog(existing: existing),
+  );
+}
+
 /// Asks for a name and an Egyptian mobile number.
 class ContactFormDialog extends StatefulWidget {
   const ContactFormDialog({super.key, this.existing});
 
   /// Null for a new contact.
   final Contact? existing;
+
+  static const Key saveKey = ValueKey<String>('contact-form-save');
+  static const Key cancelKey = ValueKey<String>('contact-form-cancel');
 
   @override
   State<ContactFormDialog> createState() => _ContactFormDialogState();
@@ -344,41 +356,73 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
+    // The sheet sits above the keyboard, and its body scrolls when the space
+    // left is small.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
-    return AlertDialog(
-      title: Text(editing ? 'تعديل جهة الاتصال' : 'جهة اتصال جديدة'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _name,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: 'الاسم',
-              errorText: _nameError,
-            ),
-          ),
-          AppGap(AppSpacing.sm),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(
-              labelText: 'رقم الموبايل',
-              hintText: '01xxxxxxxxx',
-              errorText: _phoneError,
-              errorMaxLines: 2,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.page.w,
+          AppSpacing.lg.h,
+          AppSpacing.page.w,
+          AppSpacing.lg.h,
         ),
-        FilledButton(onPressed: _save, child: const Text('حفظ')),
-      ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              editing ? 'تعديل جهة الاتصال' : 'جهة اتصال جديدة',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppText.subtitle.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+            AppGap(AppSpacing.lg),
+            TextField(
+              controller: _name,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: 'الاسم',
+                errorText: _nameError,
+              ),
+            ),
+            AppGap(AppSpacing.sm),
+            TextField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: 'رقم الموبايل',
+                hintText: '01xxxxxxxxx',
+                errorText: _phoneError,
+                errorMaxLines: 2,
+              ),
+            ),
+            AppGap(AppSpacing.lg),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: ContactFormDialog.cancelKey,
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('إلغاء'),
+                ),
+                SizedBox(width: AppSpacing.sm.w),
+                FilledButton(
+                  key: ContactFormDialog.saveKey,
+                  onPressed: _save,
+                  child: const Text('حفظ'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
