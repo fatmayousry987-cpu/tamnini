@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
+import '../../../shared/widgets/grace_badge.dart';
 import '../../trip/application/trip_controller.dart';
 import '../../trip/domain/trip_clock.dart';
 import '../../trip/domain/trip_state.dart';
@@ -88,55 +89,10 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
             ),
           ),
           AppGap(AppSpacing.xl),
-          Center(
-            child: Container(
-              width: 200.w,
-              height: 200.w,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceTint,
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Container(
-                  width: 132.w,
-                  height: 132.w,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.verified_user_outlined,
-                        size: 34.r,
-                        color: AppColors.onPrimary,
-                      ),
-                      AppGap(AppSpacing.xs),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm.w,
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            graceEndsAt == null
-                                ? '٠٠:٠٠'
-                                : _format(_tripClock.remaining(graceEndsAt)),
-                            textDirection: TextDirection.ltr,
-                            style: TextStyle(
-                              fontSize: 26.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.onPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          GraceBadge(
+            remaining: graceEndsAt == null
+                ? null
+                : _tripClock.remaining(graceEndsAt),
           ),
           AppGap(AppSpacing.xl),
           Text(
@@ -174,20 +130,5 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
         ],
       ),
     );
-  }
-
-  /// Minutes and seconds in Arabic-Indic digits.
-  static String _format(Duration left) {
-    final minutes = left.inMinutes.toString().padLeft(2, '0');
-    final seconds = (left.inSeconds % 60).toString().padLeft(2, '0');
-    const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    final text = '$minutes:$seconds';
-    final buffer = StringBuffer();
-    for (final char in text.split('')) {
-      final index = western.indexOf(char);
-      buffer.write(index == -1 ? char : arabic[index]);
-    }
-    return buffer.toString();
   }
 }

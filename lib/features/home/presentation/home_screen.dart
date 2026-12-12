@@ -198,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           AppGap(AppSpacing.md),
           Text(
-            'رايحة فين؟ طفّي أهلك',
+            'رايحة فين؟ طمني أهلك',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppText.body.sp, color: AppColors.textMuted),
           ),
@@ -313,10 +313,10 @@ class _HomeScreenState extends State<HomeScreen> {
           AppGap(AppSpacing.md),
           Text(
             _demoMode
-                ? 'هيبدأ عداد ٣٠ ثانية، ولو مش واصلة في الوقت هنفتحلك شاشة '
+                ? 'هيبدأ عداد ٣٠ ثانية، ولو موصلتيش في الوقت هنفتحلك شاشة '
                       'التنبيه'
-                : 'هيبدأ عداد ${_arabicNumber(_tripMinutes)} دقيقة، ولو مش '
-                      'واصلة في الوقت هنفتحلك شاشة التنبيه',
+                : 'هيبدأ عداد ${_arabicNumber(_tripMinutes)} دقيقة، ولو موصلتيش '
+                      'في الوقت هنفتحلك شاشة التنبيه',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
