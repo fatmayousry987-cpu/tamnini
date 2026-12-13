@@ -146,6 +146,31 @@ void main() {
     expect(scheduler.scheduledEndsAt, expected);
   });
 
+  test('controller: a second extend at the same time adds nothing', () async {
+    await controller.startTrip();
+
+    await controller.extend();
+    final endsAt = (controller.state as TripActive).endsAt;
+    await controller.extend();
+
+    expect((controller.state as TripActive).endsAt, endsAt);
+    expect(endsAt, defaultEndsAt.add(const Duration(minutes: 10)));
+    expect(scheduler.scheduledEndsAt, endsAt);
+  });
+
+  test('controller: extend outside a trip does nothing', () async {
+    await controller.extend();
+
+    expect(controller.state, isA<TripIdle>());
+    expect(store.load(), isA<TripIdle>());
+
+    await controller.startTrip();
+    await controller.confirmArrival();
+    await controller.extend();
+
+    expect(controller.state, isA<TripConfirmed>());
+  });
+
   test('controller: escalate cancels the scheduled check', () async {
     await controller.startTrip();
 

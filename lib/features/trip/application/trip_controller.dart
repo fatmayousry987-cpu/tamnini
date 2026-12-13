@@ -42,6 +42,9 @@ class TripController extends ChangeNotifier {
   /// True when the demo trip length is used.
   bool get demoMode => _settings.demoMode;
 
+  /// The clock time of the last extend, so a double tap adds time once.
+  DateTime? _lastExtendAt;
+
   /// Loads the saved state, recomputes it, then sets the notification.
   Future<void> restore() async {
     final restored = TripTransitions.restoreFromStorage(
@@ -115,14 +118,21 @@ class TripController extends ChangeNotifier {
   }
 
   /// Adds time to the trip and schedules the new end.
+  ///
+  /// It works from an active trip and from the arrival check. Any other state
+  /// does nothing, and a second call at the same clock time adds nothing.
   Future<void> extend() async {
+    final current = _state;
+    if (current is! TripActive && current is! TripArrivalPending) return;
+    final now = _clock.nowUtc();
+    if (_lastExtendAt == now) return;
+    _lastExtendAt = now;
+
     final isDemo = _settings.demoMode;
     final duration = isDemo
         ? const Duration(seconds: AppConfig.demoExtendSeconds)
         : const Duration(minutes: AppConfig.defaultExtendMinutes);
-    await _apply(
-      TripTransitions.extend(_state, duration, _clock.nowUtc()),
-    );
+    await _apply(TripTransitions.extend(current, duration, now));
     await _scheduler.cancelArrivalCheck();
     final next = _state;
     if (next is TripActive) {
