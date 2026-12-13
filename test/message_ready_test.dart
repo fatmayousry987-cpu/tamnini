@@ -26,6 +26,7 @@ import 'fakes/fake_notification_scheduler.dart';
 const List<Size> _sizes = [Size(320, 568), Size(800, 1280)];
 
 const Contact _mama = Contact(id: 'c1', name: 'ماما', phone: '01000000000');
+const Contact _baba = Contact(id: 'c2', name: 'بابا', phone: '01000000001');
 
 void main() {
   late Directory tempDir;
@@ -86,12 +87,14 @@ void main() {
   Widget readyScreen({
     SendChannel channel = SendChannel.sms,
     VoidCallback? onOpenAgain,
+    VoidCallback? onBack,
     VoidCallback? onHome,
   }) => MessageReadyScreen(
     contact: _mama,
     channel: channel,
     message: EscalationMessage.buildShort(name: 'فاطمة'),
     onOpenAgain: onOpenAgain ?? () {},
+    onBack: onBack ?? () {},
     onHome: onHome ?? () {},
   );
 
@@ -127,8 +130,10 @@ void main() {
         reason: 'send note at $size',
       );
 
-      // Both buttons are reachable by scrolling.
+      // Every button is reachable by scrolling.
       await tester.ensureVisible(find.byKey(MessageReadyScreen.againKey));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(MessageReadyScreen.backKey));
       await tester.pump();
       await tester.ensureVisible(find.byKey(MessageReadyScreen.homeKey));
       await tester.pump();
@@ -138,13 +143,18 @@ void main() {
     }
   });
 
-  testWidgets('message ready: both buttons work', (tester) async {
+  testWidgets('message ready: all three buttons work', (tester) async {
     var again = 0;
+    var back = 0;
     var home = 0;
 
     await pumpScreen(
       tester,
-      readyScreen(onOpenAgain: () => again++, onHome: () => home++),
+      readyScreen(
+        onOpenAgain: () => again++,
+        onBack: () => back++,
+        onHome: () => home++,
+      ),
       const Size(360, 800),
     );
 
@@ -153,6 +163,14 @@ void main() {
     await tester.tap(find.byKey(MessageReadyScreen.againKey));
     await tester.pump();
     expect(again, 1);
+    expect(back, 0);
+    expect(home, 0);
+
+    await tester.ensureVisible(find.byKey(MessageReadyScreen.backKey));
+    await tester.pump();
+    await tester.tap(find.byKey(MessageReadyScreen.backKey));
+    await tester.pump();
+    expect(back, 1);
     expect(home, 0);
 
     await tester.ensureVisible(find.byKey(MessageReadyScreen.homeKey));
@@ -241,6 +259,79 @@ void main() {
     expect(opened.last.toString(), opened.first.toString());
     expect(find.text('الرسالة جاهزة في الرسائل'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('contacts: back from the ready screen opens the second contact', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await contactsStore.upsert(_baba);
+      await controller.startTrip();
+      await controller.escalate();
+    });
+
+    final opened = <Uri>[];
+    Future<bool> fakeLaunch(Uri uri) async {
+      opened.add(uri);
+      return true;
+    }
+
+    await pumpScreen(
+      tester,
+      EscalationScreen(
+        controller: controller,
+        contactsStore: contactsStore,
+        settingsStore: settingsStore,
+        internetCheck: FakeInternetCheck(online: false),
+        launchLink: fakeLaunch,
+      ),
+      const Size(360, 800),
+    );
+    await tester.pump(const Duration(seconds: 9));
+
+    // Open the messages app for the first contact.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('contact-c1-sms')),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('contact-c1-sms')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(opened, hasLength(1));
+    expect(find.text('الرسالة لـ ماما'), findsOneWidget);
+
+    // Back to the list: the first contact is marked and both can be opened.
+    await tester.ensureVisible(find.byKey(MessageReadyScreen.backKey));
+    await tester.pump();
+    await tester.tap(find.byKey(MessageReadyScreen.backKey));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('الرسالة جاهزة في الرسائل'), findsNothing);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('contact-c1-sms')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('contact-c2-sms')),
+      findsOneWidget,
+    );
+
+    // Open the messages app for the second contact.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('contact-c2-sms')),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('contact-c2-sms')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(tester.takeException(), isNull);
+    expect(opened, hasLength(2));
+    expect(find.text('الرسالة لـ بابا'), findsOneWidget);
+    expect(find.text('الرسالة جاهزة في الرسائل'), findsOneWidget);
   });
 
   testWidgets('sos alert: the alert and ready screens use the SOS wording', (

@@ -248,6 +248,7 @@ void main() {
           channel: SendChannel.sms,
           message: 'نص الرسالة',
           onOpenAgain: () {},
+          onBack: () {},
           onHome: () {},
         ),
         size,

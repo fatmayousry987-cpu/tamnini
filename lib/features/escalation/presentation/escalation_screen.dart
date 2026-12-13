@@ -72,6 +72,9 @@ class _EscalationScreenState extends State<EscalationScreen> {
   Contact? _readyContact;
   SendChannel? _readyChannel;
 
+  /// Contacts that WhatsApp or the messages app opened for.
+  final Set<String> _openedContactIds = <String>{};
+
   /// The hard 8 second cap on the location lookup.
   Timer? _locationTimer;
 
@@ -214,6 +217,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
       if (opened) {
         _readyContact = contact;
         _readyChannel = channel;
+        _openedContactIds.add(contact.id);
         _note = null;
       } else {
         _readyContact = null;
@@ -225,6 +229,14 @@ class _EscalationScreenState extends State<EscalationScreen> {
     });
   }
 
+  /// Back to the contact list, with the opened contacts marked.
+  void _backToContacts() {
+    setState(() {
+      _readyContact = null;
+      _readyChannel = null;
+    });
+  }
+
   /// The ready screen for the contact that just got the message.
   Widget _readyScreen(Contact contact, SendChannel channel) {
     return MessageReadyScreen(
@@ -233,6 +245,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
       isSos: _isSos,
       message: channel == SendChannel.whatsapp ? _message : _shortMessage,
       onOpenAgain: () => _openChannel(contact, channel),
+      onBack: _backToContacts,
       onHome: widget.controller.reset,
     );
   }
@@ -364,6 +377,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
                       padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
                       child: _ContactRow(
                         contact: contact,
+                        opened: _openedContactIds.contains(contact.id),
                         whatsappPreferred: _whatsappPreferred,
                         enabled: !_locationPending,
                         onWhatsApp: () =>
@@ -416,6 +430,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
 class _ContactRow extends StatelessWidget {
   const _ContactRow({
     required this.contact,
+    required this.opened,
     required this.whatsappPreferred,
     required this.enabled,
     required this.onWhatsApp,
@@ -423,6 +438,9 @@ class _ContactRow extends StatelessWidget {
   });
 
   final Contact contact;
+
+  /// True after a channel opened for this contact.
+  final bool opened;
   final bool whatsappPreferred;
   final bool enabled;
   final VoidCallback onWhatsApp;
@@ -457,6 +475,12 @@ class _ContactRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (opened)
+              Icon(
+                Icons.check_circle,
+                size: 18.r,
+                color: context.colors.primary,
+              ),
           ],
         ),
         SizedBox(height: AppSpacing.xs.h),
@@ -464,6 +488,7 @@ class _ContactRow extends StatelessWidget {
           children: [
             Expanded(
               child: _ChannelButton(
+                key: ValueKey<String>('contact-${contact.id}-whatsapp'),
                 label: enabled ? 'واتساب' : _waitLabel,
                 icon: Icons.chat_outlined,
                 filled: whatsappPreferred,
@@ -473,6 +498,7 @@ class _ContactRow extends StatelessWidget {
             SizedBox(width: AppSpacing.sm.w),
             Expanded(
               child: _ChannelButton(
+                key: ValueKey<String>('contact-${contact.id}-sms'),
                 label: enabled ? 'رسالة SMS' : _waitLabel,
                 icon: Icons.sms_outlined,
                 filled: !whatsappPreferred,
@@ -490,6 +516,7 @@ const String _waitLabel = 'جاري تحديد الموقع…';
 
 class _ChannelButton extends StatelessWidget {
   const _ChannelButton({
+    super.key,
     required this.label,
     required this.icon,
     required this.filled,

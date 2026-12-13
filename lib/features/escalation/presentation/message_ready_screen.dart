@@ -21,11 +21,13 @@ class MessageReadyScreen extends StatelessWidget {
     required this.channel,
     required this.message,
     required this.onOpenAgain,
+    required this.onBack,
     required this.onHome,
     this.isSos = false,
   });
 
   static const Key againKey = ValueKey<String>('message-ready-again');
+  static const Key backKey = ValueKey<String>('message-ready-back');
   static const Key homeKey = ValueKey<String>('message-ready-home');
 
   final Contact contact;
@@ -35,6 +37,11 @@ class MessageReadyScreen extends StatelessWidget {
   final String message;
 
   final VoidCallback onOpenAgain;
+
+  /// Shows the contact list again, so another contact can get the message.
+  final VoidCallback onBack;
+
+  /// Ends the trip and goes home.
   final VoidCallback onHome;
 
   /// True when the alert came from the SOS button.
@@ -139,6 +146,12 @@ class MessageReadyScreen extends StatelessWidget {
             key: againKey,
             label: 'افتحي الرسالة تاني',
             onPressed: onOpenAgain,
+          ),
+          AppGap(AppSpacing.md),
+          AppSecondaryButton(
+            key: backKey,
+            label: 'رجوع لجهات الاتصال',
+            onPressed: onBack,
           ),
           AppGap(AppSpacing.md),
           AppSecondaryButton(

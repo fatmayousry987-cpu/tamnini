@@ -57,7 +57,7 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 3. If the user taps "وصلت بالسلامة", the trip ends and the app returns to `/`.
 4. When the countdown reaches zero, the app schedules a local notification for that moment. Tapping it opens `/arrival-check`. The app also goes there directly if it is open when the timer ends.
 5. On `/arrival-check`, the user taps "أيوه، وصلت" to end the trip, or waits. After 59 seconds with no answer, the app opens `/escalation`. A build with `--dart-define=DEMO_MODE=true` uses 8 seconds, and the screen reads the same value.
-6. On `/escalation`, each contact has two buttons: واتساب and رسالة SMS. The main button sends to the first contact on the preferred channel: WhatsApp when there is internet, SMS when there is none. Every button opens the other app with a ready message. The app does not send anything by itself.
+6. On `/escalation`, each contact has two buttons: واتساب and رسالة SMS. The main button sends to the first contact on the preferred channel: WhatsApp when there is internet, SMS when there is none. Every button opens the other app with a ready message. A contact that opened gets a check mark, and "رجوع لجهات الاتصال" on the ready screen shows the list again for the next contact. The app does not send anything by itself.
 7. SOS: the user holds the SOS button on `/trip` for 3 seconds. A finger that moves does not cancel the hold, and a screen reader can activate the button. SOS opens `/escalation` with `isSos`, so the SOS text shows.
 
 ## Screen details
@@ -93,8 +93,8 @@ opens):
 - Subtitle: "افتحي تطبيق الرسائل ودوسي إرسال بنفسك. إحنا مش بنبعت حاجة عنك."
   (the app name changes with the channel)
 - Card: "الرسالة لـ {contact name}", the number, then the message text.
-- Buttons: "افتحي الرسالة تاني" (opens the same app again) and "الرجوع للرئيسية"
-  (ends the alert).
+- Buttons: "افتحي الرسالة تاني" (opens the same app again), "رجوع لجهات الاتصال"
+  (shows the contact list again) and "الرجوع للرئيسية" (ends the alert).
 - Pill: "الرسالة جاهزة، والإرسال بإيدك"
 - The screen only shows when the app really opened. When it does not open, the
   alert screen stays and says "تعذر فتح الرسائل" or "واتساب مش متاح على الموبايل ده".
