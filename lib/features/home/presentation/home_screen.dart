@@ -14,6 +14,8 @@ import '../../../core/widgets/responsive_page.dart';
 import '../../contacts/data/contacts_store.dart';
 import '../../contacts/domain/contact.dart';
 import '../../notifications/domain/notification_scheduler.dart';
+import '../../onboarding/presentation/contacts_screen.dart'
+    show showContactForm;
 import '../../settings/data/settings_store.dart';
 import '../../trip/application/trip_controller.dart';
 
@@ -69,10 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _addContact() async {
-    final contact = await showDialog<Contact>(
-      context: context,
-      builder: (context) => const _AddContactDialog(),
-    );
+    // The same bottom sheet as the contacts page, so it never overflows.
+    final contact = await showContactForm(context);
     if (contact == null) return;
 
     try {
@@ -584,74 +584,3 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
-/// Asks for a name and a phone number.
-class _AddContactDialog extends StatefulWidget {
-  const _AddContactDialog();
-
-  @override
-  State<_AddContactDialog> createState() => _AddContactDialogState();
-}
-
-class _AddContactDialogState extends State<_AddContactDialog> {
-  final TextEditingController _name = TextEditingController();
-  final TextEditingController _phone = TextEditingController();
-  bool _invalid = false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _phone.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final name = _name.text.trim();
-    final phone = _phone.text.trim();
-    if (name.isEmpty || phone.isEmpty) {
-      setState(() => _invalid = true);
-      return;
-    }
-    Navigator.of(context).pop(
-      Contact(
-        id: 'c${DateTime.now().microsecondsSinceEpoch}',
-        name: name,
-        phone: phone,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('جهة اتصال جديدة'),
-      // Scrolls when the keyboard leaves little space.
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: 'الاسم'),
-            ),
-            TextField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: 'رقم الموبايل',
-                errorText: _invalid ? 'اكتبي الاسم والرقم' : null,
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
-        ),
-        FilledButton(onPressed: _save, child: const Text('حفظ')),
-      ],
-    );
-  }
-}

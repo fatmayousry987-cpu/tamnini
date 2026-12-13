@@ -67,10 +67,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _editName() async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => _NameDialog(initial: _name),
-    );
+    final name = await showNameSheet(context, initial: _name);
     if (name == null) return;
 
     // Show the new name at once; storage follows on its own.
@@ -349,17 +346,32 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
+/// Opens the name form in a bottom sheet that moves up with the keyboard, so
+/// the field and both buttons stay reachable on every phone.
+Future<String?> showNameSheet(BuildContext context, {required String initial}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) => NameSheet(initial: initial),
+  );
+}
+
 /// Asks for her name. The same rule as the onboarding page: it is not empty.
-class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.initial});
+class NameSheet extends StatefulWidget {
+  const NameSheet({super.key, required this.initial});
 
   final String initial;
 
   @override
-  State<_NameDialog> createState() => _NameDialogState();
+  State<NameSheet> createState() => _NameSheetState();
 }
 
-class _NameDialogState extends State<_NameDialog> {
+class _NameSheetState extends State<NameSheet> {
   late final TextEditingController _controller;
   bool _showError = false;
 
@@ -386,38 +398,64 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // The sheet sits above the keyboard, and its body scrolls when the space
+    // left is small.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
-      child: AlertDialog(
-        title: const Text('اسمك'),
-        content: SingleChildScrollView(
-          child: TextField(
-            key: SettingsScreen.nameFieldKey,
-            controller: _controller,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _save(),
-            decoration: InputDecoration(
-              labelText: 'الاسم',
-              hintText: 'اكتبي اسمك هنا',
-              errorText: _showError ? 'اكتبي اسمك الأول' : null,
-            ),
-          ),
+      child: SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.page.w,
+          AppSpacing.lg.h,
+          AppSpacing.page.w,
+          AppSpacing.lg.h,
         ),
-        actions: [
-          TextButton(
-            key: SettingsScreen.nameCancelKey,
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            key: SettingsScreen.nameSaveKey,
-            onPressed: _save,
-            child: const Text('حفظ'),
-          ),
-        ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'اسمك',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppText.subtitle.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+            AppGap(AppSpacing.lg),
+            TextField(
+              key: SettingsScreen.nameFieldKey,
+              controller: _controller,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              decoration: InputDecoration(
+                labelText: 'الاسم',
+                hintText: 'اكتبي اسمك هنا',
+                errorText: _showError ? 'اكتبي اسمك الأول' : null,
+              ),
+            ),
+            AppGap(AppSpacing.lg),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: SettingsScreen.nameCancelKey,
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('إلغاء'),
+                ),
+                SizedBox(width: AppSpacing.sm.w),
+                FilledButton(
+                  key: SettingsScreen.nameSaveKey,
+                  onPressed: _save,
+                  child: const Text('حفظ'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -14,9 +14,11 @@ import 'package:tamnini/features/contacts/domain/contact.dart';
 import 'package:tamnini/features/onboarding/presentation/contacts_screen.dart';
 import 'package:tamnini/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:tamnini/features/settings/data/settings_store.dart';
+import 'package:tamnini/features/settings/presentation/settings_screen.dart';
 
+// A very short window, as on a small phone with a big keyboard open.
 const List<Size> _sizes = [
-  Size(320, 568),
+  Size(320, 480),
   Size(360, 800),
   Size(800, 1280),
 ];
@@ -56,6 +58,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
+
+    // A large system text scale: the frame must clamp it to 1.3.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -121,9 +127,49 @@ void main() {
     }
   });
 
-  testWidgets('keyboard: the edit form fits a small phone', (tester) async {
-    await pumpWithKeyboard(tester, contactsScreen(), const Size(320, 568));
+  testWidgets('keyboard: the settings name sheet fits a small phone', (
+    tester,
+  ) async {
+    await pumpWithKeyboard(
+      tester,
+      SettingsScreen(
+        settingsStore: settingsStore,
+        contactsStore: contactsStore,
+        persist: false,
+      ),
+      const Size(320, 480),
+    );
 
+    await tester.ensureVisible(find.byKey(SettingsScreen.nameRowKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SettingsScreen.nameRowKey));
+    await tester.pumpAndSettle();
+
+    // A bottom sheet scrolls; a dialog with a fixed column overflowed here.
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(SettingsScreen.nameFieldKey), findsOneWidget);
+
+    await tester.enterText(find.byKey(SettingsScreen.nameFieldKey), 'سلمى');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byKey(SettingsScreen.nameSaveKey));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // An empty name shows the error and stays in the sheet.
+    await tester.enterText(find.byKey(SettingsScreen.nameFieldKey), '  ');
+    await tester.tap(find.byKey(SettingsScreen.nameSaveKey));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('اكتبي اسمك الأول'), findsOneWidget);
+  });
+
+  testWidgets('keyboard: the edit form fits a small phone', (tester) async {
+    await pumpWithKeyboard(tester, contactsScreen(), const Size(320, 480));
+
+    await tester.ensureVisible(find.text('ماما'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ماما'));
     await tester.pumpAndSettle();
 

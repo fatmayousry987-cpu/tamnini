@@ -36,6 +36,18 @@ void main() {
     expect(scheduler.requestPermissionCalls, 2);
   });
 
+  test('fake: exact alarms are asked for and reported', () async {
+    final scheduler = FakeNotificationScheduler();
+
+    expect(await scheduler.canScheduleExactly(), isTrue);
+    expect(await scheduler.requestExactAlarmPermission(), isTrue);
+    expect(scheduler.requestExactCalls, 1);
+
+    scheduler.exactAllowed = false;
+    expect(await scheduler.requestExactAlarmPermission(), isFalse);
+    expect(await scheduler.canScheduleExactly(), isFalse);
+  });
+
   test('fake: showNow counts the call', () async {
     final scheduler = FakeNotificationScheduler();
 

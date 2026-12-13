@@ -25,6 +25,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     with WidgetsBindingObserver {
   /// Null until the user answers or the answer is known.
   bool? _notificationsOn;
+  bool? _exactOn;
   bool? _locationOn;
 
   @override
@@ -48,8 +49,21 @@ class _PermissionsScreenState extends State<PermissionsScreen>
 
   Future<void> _refresh() async {
     final location = await _readLocation();
+    final exact = await _readExact();
     if (!mounted) return;
-    setState(() => _locationOn = location);
+    setState(() {
+      _locationOn = location;
+      _exactOn = exact;
+    });
+  }
+
+  /// Reads the alarm permission without asking for it again.
+  Future<bool> _readExact() async {
+    try {
+      return await widget.notifications.canScheduleExactly();
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Reads the current location status without asking again.
@@ -73,6 +87,18 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     }
     if (!mounted) return;
     setState(() => _notificationsOn = allowed);
+  }
+
+  Future<void> _askExact() async {
+    var allowed = false;
+    try {
+      allowed = await widget.notifications.requestExactAlarmPermission();
+    } catch (error) {
+      debugPrint('Exact alarm permission request failed: $error');
+      allowed = false;
+    }
+    if (!mounted) return;
+    setState(() => _exactOn = allowed);
   }
 
   Future<void> _askLocation() async {
@@ -149,6 +175,17 @@ class _PermissionsScreenState extends State<PermissionsScreen>
             allowed: _notificationsOn,
             label: 'اسمحي بالإشعارات',
             onAsk: _askNotifications,
+          ),
+          AppGap(AppSpacing.md),
+          _PermissionCard(
+            title: 'التنبيه في وقته',
+            body:
+                'لو مش مسموح للتطبيق بالميعاد بالظبط، أندرويد ممكن يأخر تنبيه '
+                'نهاية المشوار حوالي ٣٠ ثانية. الصلاحية دي بتخلي التنبيه يوصل '
+                'في وقته.',
+            allowed: _exactOn,
+            label: 'اسمحي بالتنبيه في وقته',
+            onAsk: _askExact,
           ),
           AppGap(AppSpacing.md),
           _PermissionCard(

@@ -86,6 +86,16 @@ opens):
 - "تخطّي" is on the top corner. It goes to /permissions and keeps a name she
   already typed.
 
+### `/permissions` (07)
+
+- Three cards, each with a reason, a status ("اتفعّل" or "لسه") and a button.
+- "الإشعارات": asks for the notification permission.
+- "التنبيه في وقته": asks for the exact alarm permission. The reason says that
+  Android can delay the end-of-trip reminder by about 30 seconds without it. If
+  she says no, the app still schedules the reminder, but the phone may delay it.
+- "الموقع": asks for the location permission.
+- "التالي" goes to `/contacts`. Nothing here blocks the app.
+
 ### `/contacts` (06)
 
 - Title: "جهات الاتصال". Up to 3 contacts, typed by her: name and mobile number.
@@ -103,8 +113,9 @@ opens):
 Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طمنيني على موبايلك".
 
 - Row "اسمك": shows the saved name, or "اكتبي اسمك" when it is empty. Tap
-  opens a dialog with one field. An empty field shows "اكتبي اسمك الأول". The
-  name is saved with `SettingsStore.setUserName`.
+  opens a bottom sheet with one field, so the keyboard never clips it. An empty
+  field shows "اكتبي اسمك الأول". The name is saved with
+  `SettingsStore.setUserName`.
 - Card "جهات الاتصال": up to 3 saved contacts, in the same form as `/contacts`
   (`showContactForm`). Tap a row to edit it. The trash button deletes it. The
   last contact cannot be deleted: "لازم يفضل عندك جهة اتصال واحدة على الأقل".

@@ -45,11 +45,23 @@ class LocalNotificationScheduler implements NotificationScheduler {
     final android = _android;
     if (android == null) return false;
 
-    final notificationsAllowed =
-        await android.requestNotificationsPermission() ?? false;
-    await android.requestExactAlarmsPermission();
+    return await android.requestNotificationsPermission() ?? false;
+  }
 
-    return notificationsAllowed;
+  @override
+  Future<bool> canScheduleExactly() async {
+    final android = _android;
+    if (android == null) return false;
+    return await android.canScheduleExactNotifications() ?? false;
+  }
+
+  @override
+  Future<bool> requestExactAlarmPermission() async {
+    final android = _android;
+    if (android == null) return false;
+    await android.requestExactAlarmsPermission();
+    // The answer comes back only after she leaves the phone settings screen.
+    return canScheduleExactly();
   }
 
   @override
@@ -79,8 +91,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       return;
     }
 
-    final android = _android;
-    final canBeExact = await android?.canScheduleExactNotifications() ?? false;
+    final canBeExact = await canScheduleExactly();
     final mode = canBeExact
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
@@ -88,6 +99,10 @@ class LocalNotificationScheduler implements NotificationScheduler {
       'Notification: arrival check scheduled in '
       '${canBeExact ? 'exact' : 'inexact'} mode',
     );
+    if (!canBeExact) {
+      // The phone batches inexact alarms, so the reminder can arrive late.
+      debugPrint('Notification: exact alarms are not allowed on this phone');
+    }
 
     await _plugin.zonedSchedule(
       id: arrivalCheckId,

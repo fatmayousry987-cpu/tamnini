@@ -127,10 +127,10 @@ void main() {
     }
   });
 
-  testWidgets('settings: the name dialog fits with the keyboard open', (
+  testWidgets('settings: the name sheet fits with the keyboard open', (
     tester,
   ) async {
-    await pumpScreen(tester, const Size(320, 568), keyboard: true);
+    await pumpScreen(tester, const Size(320, 480), keyboard: true);
 
     await tester.tap(find.byKey(SettingsScreen.nameRowKey));
     await tester.pumpAndSettle();
