@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,6 +44,16 @@ class _TripScreenState extends State<TripScreen>
 
   bool _dueSent = false;
 
+  /// The finger is on the SOS button right now.
+  bool _fingerDown = false;
+
+  /// The hold finished while the finger was still down. The alert goes out
+  /// when the finger is lifted, so the screen is never removed under it.
+  bool _holdDone = false;
+
+  /// Stops the alert from going out twice when both paths fire.
+  bool _escalated = false;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +71,7 @@ class _TripScreenState extends State<TripScreen>
 
   @override
   void dispose() {
+    _holdDone = false;
     _ticker?.cancel();
     _hold.dispose();
     super.dispose();
@@ -77,10 +89,21 @@ class _TripScreenState extends State<TripScreen>
   }
 
   void _startHold() {
+    _fingerDown = true;
     _hold.forward();
   }
 
+  /// Called when the finger goes up or the touch is cancelled.
   void _cancelHold() {
+    _fingerDown = false;
+
+    if (_holdDone) {
+      _holdDone = false;
+      _hold.reset();
+      _escalate();
+      return;
+    }
+
     if (!_hold.isCompleted) {
       _hold.reset();
     }
@@ -88,8 +111,34 @@ class _TripScreenState extends State<TripScreen>
 
   void _onHoldStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
-    _hold.reset();
+    _markHoldDone();
+  }
+
+  /// The SOS button says the hold is complete.
+  void _onActivate() {
+    if (_fingerDown) {
+      _markHoldDone();
+    } else {
+      _escalate();
+    }
+  }
+
+  /// No navigation here: the finger is still on the button.
+  void _markHoldDone() {
+    if (_holdDone || _escalated) return;
+    _holdDone = true;
+    unawaited(HapticFeedback.heavyImpact());
+    if (mounted) setState(() {});
+  }
+
+  void _escalate() {
+    if (_escalated) return;
+    _escalated = true;
     widget.controller.escalate(isSos: true);
+    // Allows a new try if the user comes back to this screen.
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      _escalated = false;
+    });
   }
 
   @override
@@ -125,34 +174,45 @@ class _TripScreenState extends State<TripScreen>
                     hold: _hold,
                     onHoldStart: _startHold,
                     onHoldEnd: _cancelHold,
-                    onActivate: () => widget.controller.escalate(isSos: true),
+                    onActivate: _onActivate,
                   ),
                 ),
                 AppGap(AppSpacing.sm),
                 Text(
-                  'اضغطي مطولًا ٣ ثواني',
+                  _holdDone
+                      ? 'سيبي إيدك عشان نجهزلك الرسالة'
+                      : 'اضغطي مطولًا ٣ ثواني',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: context.colors.textMuted,
+                    fontWeight: _holdDone ? FontWeight.w700 : FontWeight.w400,
+                    color: _holdDone
+                        ? context.colors.primary
+                        : context.colors.textMuted,
                   ),
                 ),
                 AppGap(AppSpacing.lg),
-                AppTintedButton(
-                  key: TripScreen.fakeCallKey,
-                  label: 'مكالمة وهمية',
-                  icon: Icons.phone_in_talk,
-                  onPressed: () => context.push('/fake-call'),
+                _EqualButton(
+                  child: AppTintedButton(
+                    key: TripScreen.fakeCallKey,
+                    label: 'مكالمة وهمية',
+                    icon: Icons.phone_in_talk,
+                    onPressed: () => context.push('/fake-call'),
+                  ),
                 ),
                 AppGap(AppSpacing.md),
-                AppPrimaryButton(
-                  label: 'وصلت بالسلامة',
-                  onPressed: widget.controller.confirmArrival,
+                _EqualButton(
+                  child: AppPrimaryButton(
+                    label: 'وصلت بالسلامة',
+                    onPressed: widget.controller.confirmArrival,
+                  ),
                 ),
                 AppGap(AppSpacing.md),
-                AppSecondaryButton(
-                  label: 'محتاجة وقت إضافي',
-                  onPressed: widget.controller.extend,
+                _EqualButton(
+                  child: AppSecondaryButton(
+                    label: 'محتاجة وقت إضافي',
+                    onPressed: widget.controller.extend,
+                  ),
                 ),
               ],
             ),
@@ -170,5 +230,17 @@ class _TripScreenState extends State<TripScreen>
       endsAt: state.endsAt,
       remaining: _tripClock.remaining(state.endsAt),
     );
+  }
+}
+
+/// Gives the three trip buttons the same width and height.
+class _EqualButton extends StatelessWidget {
+  const _EqualButton({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(width: double.infinity, height: 56.h, child: child);
   }
 }

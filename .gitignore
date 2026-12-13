@@ -50,3 +50,4 @@ app.*.map.json
 # Reference screenshots: they are a guide, never part of the app
 /design/reference/
 design/
+AGENTS.md
