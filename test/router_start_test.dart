@@ -7,8 +7,14 @@ void main() {
 
   test('start route: first launch with idle goes to onboarding', () {
     expect(routeForStart(const TripIdle(), false, '/'), '/onboarding');
-    expect(routeForStart(const TripIdle(), false, '/onboarding'), '/onboarding');
-    expect(routeForStart(const TripIdle(), false, '/permissions'), '/permissions');
+    expect(
+      routeForStart(const TripIdle(), false, '/onboarding'),
+      '/onboarding',
+    );
+    expect(
+      routeForStart(const TripIdle(), false, '/permissions'),
+      '/permissions',
+    );
 
     // The finish of a trip is also a start point.
     expect(routeForStart(const TripConfirmed(), false, '/'), '/onboarding');
@@ -39,5 +45,22 @@ void main() {
     expect(routeForStart(const TripIdle(), true, '/onboarding'), '/');
     expect(routeForStart(const TripIdle(), true, '/permissions'), '/');
     expect(routeForStart(const TripConfirmed(), true, '/permissions'), '/');
+  });
+
+  test('start route: settings stays open on an idle trip', () {
+    expect(routeForStart(const TripIdle(), true, '/settings'), '/settings');
+    expect(
+      routeForStart(const TripConfirmed(), true, '/settings'),
+      '/settings',
+    );
+
+    // The gear is on the home screen only, so onboarding comes first.
+    expect(routeForStart(const TripIdle(), false, '/settings'), '/onboarding');
+
+    // A running trip is never interrupted.
+    expect(
+      routeForStart(TripActive(endsAt: endsAt), true, '/settings'),
+      '/trip',
+    );
   });
 }

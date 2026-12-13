@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -33,6 +34,9 @@ class HomeScreen extends StatefulWidget {
 
   /// The duration picker block, for layout tests.
   static const Key durationPickerKey = ValueKey('duration-picker');
+
+  /// The gear that opens the settings screen.
+  static const Key settingsKey = ValueKey('home-settings');
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -75,9 +79,8 @@ class _HomeScreenState extends State<HomeScreen> {
       await widget.contactsStore.upsert(contact);
     } on StateError {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الحد الأقصى ٣ جهات')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('الحد الأقصى ٣ جهات')));
     }
     if (!mounted) return;
     _reload();
@@ -174,6 +177,17 @@ class _HomeScreenState extends State<HomeScreen> {
         centerVertically: true,
         topPadding: AppSpacing.xxl.h,
         children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: IconButton(
+              key: HomeScreen.settingsKey,
+              tooltip: 'الإعدادات',
+              onPressed: () => context.go('/settings'),
+              icon: const Icon(Icons.settings_outlined),
+              iconSize: 24.r,
+              color: AppColors.textMuted,
+            ),
+          ),
           Icon(Icons.wb_sunny_outlined, size: 30.r, color: AppColors.secondary),
           AppGap(AppSpacing.md),
           Text(
@@ -200,7 +214,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(
             'رايحة فين؟ طمني أهلك',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppText.body.sp, color: AppColors.textMuted),
+            style: TextStyle(
+              fontSize: AppText.body.sp,
+              color: AppColors.textMuted,
+            ),
           ),
           AppGap(AppSpacing.xl),
           AppCard(
@@ -306,10 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           AppGap(AppSpacing.xl),
-          AppPrimaryButton(
-            label: 'ابدئي المشوار',
-            onPressed: _startTrip,
-          ),
+          AppPrimaryButton(label: 'ابدئي المشوار', onPressed: _startTrip),
           AppGap(AppSpacing.md),
           Text(
             _demoMode
@@ -376,7 +390,8 @@ class _DurationPicker extends StatelessWidget {
                   _RoundButton(
                     icon: Icons.remove,
                     tooltip: 'قلّلي الوقت',
-                    onPressed: () => onChanged(minutes - _HomeScreenState._step),
+                    onPressed: () =>
+                        onChanged(minutes - _HomeScreenState._step),
                   ),
                   Expanded(
                     child: FittedBox(
@@ -395,7 +410,8 @@ class _DurationPicker extends StatelessWidget {
                   _RoundButton(
                     icon: Icons.add,
                     tooltip: 'زوّدي الوقت',
-                    onPressed: () => onChanged(minutes + _HomeScreenState._step),
+                    onPressed: () =>
+                        onChanged(minutes + _HomeScreenState._step),
                   ),
                 ],
               ),
@@ -476,9 +492,7 @@ class _ChoiceChip extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         backgroundColor: selected ? AppColors.primary : AppColors.surfaceTint,
-        foregroundColor: selected
-            ? AppColors.onPrimary
-            : AppColors.primaryDark,
+        foregroundColor: selected ? AppColors.onPrimary : AppColors.primaryDark,
         minimumSize: Size(48.w, 40.h),
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
         shape: const StadiumBorder(),
@@ -523,7 +537,11 @@ class _ContactRow extends StatelessWidget {
           CircleAvatar(
             radius: 18.r,
             backgroundColor: AppColors.surfaceTint,
-            child: Icon(Icons.person_outline, size: 20.r, color: AppColors.primary),
+            child: Icon(
+              Icons.person_outline,
+              size: 20.r,
+              color: AppColors.primary,
+            ),
           ),
           SizedBox(width: AppSpacing.md.w),
           Expanded(

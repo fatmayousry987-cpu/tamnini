@@ -9,6 +9,7 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/presentation/permissions_screen.dart';
 import '../../features/notifications/domain/notification_scheduler.dart';
 import '../../features/settings/data/settings_store.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/trip/application/trip_controller.dart';
 import '../../features/trip/domain/trip_state.dart';
 import '../../features/trip/presentation/trip_screen.dart';
@@ -31,22 +32,22 @@ const List<String> onboardingLocations = [
   '/contacts',
 ];
 
+/// The routes that stay open while no trip is running.
+const List<String> extraLocations = ['/settings'];
+
 /// The route the app must show when a trip is idle or confirmed.
 ///
 /// A first launch goes to onboarding. A running trip is never interrupted,
 /// so other states keep their own route. Once onboarding is done, the two
 /// onboarding routes fall back to the normal route of the state.
-String routeForStart(
-  TripState state,
-  bool onboardingDone,
-  String location,
-) {
+String routeForStart(TripState state, bool onboardingDone, String location) {
   final normal = routeForTripState(state);
   final startable = state is TripIdle || state is TripConfirmed;
 
   if (!onboardingDone && startable) {
     return onboardingLocations.contains(location) ? location : '/onboarding';
   }
+  if (startable && extraLocations.contains(location)) return location;
   return normal;
 }
 
@@ -95,6 +96,13 @@ GoRouter createRouter({
           contactsStore: contactsStore,
           settingsStore: settingsStore,
           notifications: notifications,
+        ),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => SettingsScreen(
+          settingsStore: settingsStore,
+          contactsStore: contactsStore,
         ),
       ),
       GoRoute(

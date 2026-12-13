@@ -71,11 +71,7 @@ void main() {
   });
 
   /// Pumps [screen] inside the same frame the app uses.
-  Future<void> pumpScreen(
-    WidgetTester tester,
-    Widget screen,
-    Size size,
-  ) async {
+  Future<void> pumpScreen(WidgetTester tester, Widget screen, Size size) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -133,6 +129,13 @@ void main() {
       await pumpScreen(tester, homeScreen(), size);
       expect(tester.takeException(), isNull, reason: 'home at $size');
 
+      // The cog is on the header and opens the settings screen.
+      expect(
+        find.byKey(HomeScreen.settingsKey),
+        findsOneWidget,
+        reason: 'settings cog at $size',
+      );
+
       // The duration picker with its stepper and quick choices is on screen.
       final picker = find.byKey(HomeScreen.durationPickerKey);
       expect(picker, findsOneWidget, reason: 'picker at $size');
@@ -182,53 +185,54 @@ void main() {
     }
   });
 
-  testWidgets('layout: escalation with two channels fits small phone and tablet', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      await contactsStore.upsert(
-        const Contact(id: 'c2', name: 'أختي', phone: '01111111111'),
-      );
-      await controller.startTrip();
-      await controller.escalate();
-    });
+  testWidgets(
+    'layout: escalation with two channels fits small phone and tablet',
+    (tester) async {
+      await tester.runAsync(() async {
+        await contactsStore.upsert(
+          const Contact(id: 'c2', name: 'أختي', phone: '01111111111'),
+        );
+        await controller.startTrip();
+        await controller.escalate();
+      });
 
-    for (final online in const [true, false]) {
-      final check = FakeInternetCheck(online: online);
-      for (final size in _sizes) {
-        await pumpScreen(tester, escalationScreen(check), size);
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: 'escalation online=$online at $size',
-        );
+      for (final online in const [true, false]) {
+        final check = FakeInternetCheck(online: online);
+        for (final size in _sizes) {
+          await pumpScreen(tester, escalationScreen(check), size);
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'escalation online=$online at $size',
+          );
 
-        // Two contacts, each with WhatsApp and SMS.
-        expect(
-          find.text('واتساب'),
-          findsNWidgets(2),
-          reason: 'whatsapp buttons at $size',
-        );
-        expect(
-          find.text('رسالة SMS'),
-          findsNWidgets(2),
-          reason: 'sms buttons at $size',
-        );
-        expect(
-          find.text(online ? 'فيه نت' : 'مفيش نت: الـ SMS بيشتغل من غير نت'),
-          findsOneWidget,
-          reason: 'internet line at $size',
-        );
-        expect(
-          find.widgetWithText(FilledButton, online ? 'واتساب' : 'رسالة SMS'),
-          findsNWidgets(2),
-          reason: 'preferred button at $size',
-        );
+          // Two contacts, each with WhatsApp and SMS.
+          expect(
+            find.text('واتساب'),
+            findsNWidgets(2),
+            reason: 'whatsapp buttons at $size',
+          );
+          expect(
+            find.text('رسالة SMS'),
+            findsNWidgets(2),
+            reason: 'sms buttons at $size',
+          );
+          expect(
+            find.text(online ? 'فيه نت' : 'مفيش نت: الـ SMS بيشتغل من غير نت'),
+            findsOneWidget,
+            reason: 'internet line at $size',
+          );
+          expect(
+            find.widgetWithText(FilledButton, online ? 'واتساب' : 'رسالة SMS'),
+            findsNWidgets(2),
+            reason: 'preferred button at $size',
+          );
 
-        await disposeScreen(tester);
+          await disposeScreen(tester);
+        }
       }
-    }
-  });
+    },
+  );
 
   testWidgets('layout: onboarding fits small phone and tablet', (tester) async {
     for (final size in _sizes) {
@@ -265,7 +269,9 @@ void main() {
     }
   });
 
-  testWidgets('layout: permissions fits small phone and tablet', (tester) async {
+  testWidgets('layout: permissions fits small phone and tablet', (
+    tester,
+  ) async {
     for (final size in _sizes) {
       await pumpScreen(
         tester,

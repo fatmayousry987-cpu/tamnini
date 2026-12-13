@@ -98,6 +98,21 @@ opens):
 - The screenshot shows a list of phone contacts with checkboxes. That list is
   replaced by the contacts she types, because the app has no contacts permission.
 
+### `/settings` (04)
+
+Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طمنيني على موبايلك".
+
+- Row "اسمك": shows the saved name, or "اكتبي اسمك" when it is empty. Tap
+  opens a dialog with one field. An empty field shows "اكتبي اسمك الأول". The
+  name is saved with `SettingsStore.setUserName`.
+- Card "جهات الاتصال": up to 3 saved contacts, in the same form as `/contacts`
+  (`showContactForm`). Tap a row to edit it. The trash button deletes it. The
+  last contact cannot be deleted: "لازم يفضل عندك جهة اتصال واحدة على الأقل".
+- Card "طريقة الإرسال": read-only. "طمّنيني بيفتح واتساب لو فيه نت، أو تطبيق
+  الرسائل لو مفيش نت. انتي اللي بتدوسي إرسال بنفسك."
+- No automatic sending option. There are no fake-call settings in this build.
+- The screen keeps its route while the trip is idle or confirmed.
+
 ### `/trip` (02)
 
 - No map in the current build.
