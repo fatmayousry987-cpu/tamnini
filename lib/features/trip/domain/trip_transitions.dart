@@ -37,9 +37,11 @@ abstract final class TripTransitions {
   }
 
   /// Restores a state loaded from storage. `endsAt` is checked first.
+  /// [graceSeconds] is the answer time of the arrival check.
   static TripState restoreFromStorage(
     TripState restored, {
     required DateTime nowUtc,
+    int graceSeconds = AppConfig.arrivalCheckGraceSeconds,
   }) {
     return switch (restored) {
       TripActive(:final endsAt, :final startedAt, :final isDemo) => _restore(
@@ -48,6 +50,7 @@ abstract final class TripTransitions {
         isDemo: isDemo,
         graceEndsAt: null,
         nowUtc: nowUtc,
+        graceSeconds: graceSeconds,
       ),
       TripArrivalPending(
         :final endsAt,
@@ -61,6 +64,7 @@ abstract final class TripTransitions {
           isDemo: isDemo,
           graceEndsAt: graceEndsAt,
           nowUtc: nowUtc,
+          graceSeconds: graceSeconds,
         ),
       _ => restored,
     };
@@ -118,6 +122,7 @@ abstract final class TripTransitions {
     required bool isDemo,
     required DateTime? graceEndsAt,
     required DateTime nowUtc,
+    required int graceSeconds,
   }) {
     final ends = endsAt.toUtc();
     final now = nowUtc.toUtc();
@@ -130,9 +135,7 @@ abstract final class TripTransitions {
       return TripArrivalPending(
         endsAt: ends,
         startedAt: startedAt,
-        graceEndsAt: now.add(
-          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
-        ),
+        graceEndsAt: now.add(Duration(seconds: graceSeconds)),
         isDemo: isDemo,
       );
     }

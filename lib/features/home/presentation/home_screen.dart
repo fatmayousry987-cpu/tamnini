@@ -346,7 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'وضع العرض (٣٠ ثانية)',
+                    'وضع التجربة (٣٠ ثانية)',
                     style: TextStyle(
                       fontSize: AppText.body.sp,
                       fontWeight: FontWeight.w600,
@@ -404,7 +404,7 @@ class _DurationPicker extends StatelessWidget {
       return AppCard(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.lg.h),
         child: Text(
-          'وضع العرض: ٣٠ ثانية',
+          'وضع التجربة: ٣٠ ثانية',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.body.sp,

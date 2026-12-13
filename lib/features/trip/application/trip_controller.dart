@@ -42,6 +42,9 @@ class TripController extends ChangeNotifier {
   /// True when the demo trip length is used.
   bool get demoMode => _settings.demoMode;
 
+  /// The grace to answer the arrival check: 8 s in demo mode, else 59 s.
+  int get graceSeconds => AppConfig.graceSeconds(demo: _settings.demoMode);
+
   /// The clock time of the last extend, so a double tap adds time once.
   DateTime? _lastExtendAt;
 
@@ -50,6 +53,7 @@ class TripController extends ChangeNotifier {
     final restored = TripTransitions.restoreFromStorage(
       _store.load(),
       nowUtc: _clock.nowUtc(),
+      graceSeconds: graceSeconds,
     );
     await _apply(restored);
     await _syncNotification();
@@ -78,9 +82,7 @@ class TripController extends ChangeNotifier {
     var next = TripTransitions.tick(_state, _clock.nowUtc());
     if (next is TripArrivalPending && next.graceEndsAt == null) {
       next = next.copyWith(
-        graceEndsAt: _clock.nowUtc().add(
-          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
-        ),
+        graceEndsAt: _clock.nowUtc().add(Duration(seconds: graceSeconds)),
       );
     }
     await _apply(next);
@@ -92,9 +94,7 @@ class TripController extends ChangeNotifier {
     if (current is! TripArrivalPending || current.graceEndsAt != null) return;
     await _apply(
       current.copyWith(
-        graceEndsAt: _clock.nowUtc().add(
-          const Duration(seconds: AppConfig.arrivalCheckGraceSeconds),
-        ),
+        graceEndsAt: _clock.nowUtc().add(Duration(seconds: graceSeconds)),
       ),
     );
   }

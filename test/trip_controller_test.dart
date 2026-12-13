@@ -171,6 +171,22 @@ void main() {
     expect(controller.state, isA<TripConfirmed>());
   });
 
+  test('controller: the demo switch gives an 8 second grace', () async {
+    await settings.setDemoMode(true);
+    await controller.startTrip();
+
+    clock.advance(Duration(seconds: AppConfig.demoTripSeconds));
+    await controller.onDue();
+
+    final state = controller.state as TripArrivalPending;
+    expect(
+      state.graceEndsAt,
+      startTime
+          .add(const Duration(seconds: AppConfig.demoTripSeconds))
+          .add(const Duration(seconds: AppConfig.demoArrivalCheckGraceSeconds)),
+    );
+  });
+
   test('controller: escalate cancels the scheduled check', () async {
     await controller.startTrip();
 

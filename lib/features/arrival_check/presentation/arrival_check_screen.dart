@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
@@ -128,7 +127,7 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
             child: AppPill(
               label:
                   'هنفتحلك شاشة التنبيه بعد '
-                  '${arabicDigits(AppConfig.arrivalCheckGraceSeconds.toString())} '
+                  '${arabicDigits(widget.controller.graceSeconds.toString())} '
                   'ثانية',
             ),
           ),

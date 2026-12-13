@@ -64,7 +64,7 @@ a trip survives the app being closed.
 flutter pub get
 flutter run
 ```
-Turn on "وضع العرض" on the home screen for a 30-second trip.
+Turn on "وضع التجربة" on the home screen for a 30-second trip.
 
 ## Team
 

@@ -56,7 +56,7 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 2. The app shows `/trip` with the map and the countdown.
 3. If the user taps "وصلت بالسلامة", the trip ends and the app returns to `/`.
 4. When the countdown reaches zero, the app schedules a local notification for that moment. Tapping it opens `/arrival-check`. The app also goes there directly if it is open when the timer ends.
-5. On `/arrival-check`, the user taps "أيوه، وصلت" to end the trip, or waits. After 59 seconds with no answer, the app opens `/escalation`. A build with `--dart-define=DEMO_MODE=true` uses 8 seconds, and the screen reads the same value.
+5. On `/arrival-check`, the user taps "أيوه، وصلت" to end the trip, or waits. After 59 seconds with no answer, the app opens `/escalation`. The demo switch on `/` (وضع التجربة) or a build with `--dart-define=DEMO_MODE=true` uses 8 seconds, and the screen reads the same value.
 6. On `/escalation`, each contact has two buttons: واتساب and رسالة SMS. The main button sends to the first contact on the preferred channel: WhatsApp when there is internet, SMS when there is none. Every button opens the other app with a ready message. A contact that opened gets a check mark, and "رجوع لجهات الاتصال" on the ready screen shows the list again for the next contact. The app does not send anything by itself.
 7. SOS: the user holds the SOS button on `/trip` for 3 seconds. A finger that moves does not cancel the hold, and a screen reader can activate the button. SOS opens `/escalation` with `isSos`, so the SOS text shows.
 
@@ -67,7 +67,7 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 - Title: "انتِ كويسة؟"
 - Main button: "أيوه، وصلت"
 - Secondary button: "لسه في الطريق · زوّدي الوقت"
-- Bottom strip: "هنفتحلك شاشة التنبيه بعد ٥٩ ثانية". A demo build (`DEMO_MODE=true`) shows ٨.
+- Bottom strip: "هنفتحلك شاشة التنبيه بعد ٥٩ ثانية". Demo mode (`وضع التجربة` or `DEMO_MODE=true`) shows ٨.
 
 ### `/escalation` (08, temporary layout)
 
