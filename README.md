@@ -1,71 +1,123 @@
 # Tamnini (طمّنيني)
 
-A trip check-in app for women in Egypt. Start a trip, and if you don't confirm
-you arrived safely, the app puts a ready-to-send help message on your screen
-for your trusted contacts, with your location.
+**An Arabic-first safety check-in app for women traveling alone in Egypt.**
 
-Built for the InnovateHER hackathon. [Track:Safety & Accessibility]
+Tamnini ("reassure me") works like a friend who is waiting to hear that you got home. You start a trip, choose how long it should take, and the app keeps time for you. When the time is up it asks one simple question: *did you arrive?* If you don't answer, the app prepares a message with your location for a trusted contact. **You always press send yourself. Nothing is sent automatically.**
+
+Built for the InnovateHER hackathon.
+
+---
 
 ## The problem
 
-[One or two sentences: the moment between leaving and arriving is when a
-woman is most alone, and sharing a live location is not the same as someone
-noticing something is wrong.]
+Women in Egypt often travel alone: rides, late-night trips, commutes. Family and friends worry, and the usual fix is a stream of "did you arrive?" messages. Many safety apps feel like alarm systems: loud, red, and built for the worst moment. Tamnini is built for the ordinary moment: calm, warm, and quick to use.
 
 ## How it works
 
-1. **Add up to 3 trusted contacts.** Numbers are normalized to Egyptian
-   international format.
-2. **Start a trip.** Default length is 20 minutes. Only the end time is saved,
-   so the countdown is always correct, even after the app is closed or the
-   phone restarts.
-3. **Arrival check.** When the time is up, a notification asks "وصلتي؟".
-   Tap "أنا بخير" to finish, or ask for more time.
-4. **Grace period.** If there is no answer within 59 seconds, the emergency
-   screen opens.
-5. **Emergency screen.** It builds a message with a map link to your location,
-   and opens your messages app for each contact. You press send.
-6. **Hold for emergency.** On the trip screen, holding the button for 3 seconds
-   skips straight to step 5.
+1. **Start a trip.** Pick the expected duration. A ring on the home screen moves with time.
+2. **Travel normally.** The timer is based on the trip's end time, not on a running in-app timer, so it stays correct if the app is closed or the phone is locked.
+3. **"Did you arrive?"** When time is up, a notification opens the arrival-check screen.
+4. **If you confirm,** the trip ends. Nothing else happens.
+5. **If you don't confirm,** the app opens the escalation screen with a ready message for your trusted contact (WhatsApp, or SMS when you are offline) including your location. You review it and press send.
+6. **SOS.** A press-and-hold SOS button prepares a separate, urgent message the same way.
 
-## A deliberate design choice: you stay in control
+## Features
 
-Tamnini never sends a message by itself. It prepares the message and opens
-your messages app, and you press send. This avoids false alarms, avoids
-asking for SMS-sending permission, and keeps the app honest about what it can
-do. After the messages app opens, the app says only "الرسالة جاهزة في الرسائل".
+- Arabic-first, right-to-left UI
+- Trip duration chosen by the user, with a ring that moves with time
+- Notification at the end of the trip, working with the screen locked
+- Message prepared for WhatsApp, with an SMS fallback when there is no internet
+- Location included in the message
+- Up to 3 trusted contacts, added manually (no access to your contact list)
+- Fake call screen (caller name and sound/vibration are configurable) to help you leave an uncomfortable situation
+- Settings: your name, contacts, fake call, theme
+- Light and dark themes, with a toggle on the home screen
+- Responsive layout for different phone and tablet sizes
+- Works offline: trip data is stored locally on the device
 
-## Tech
+## Privacy and safety decisions
 
-- Flutter, Arabic-first and fully RTL (Cairo font)
-- go_router for state-driven routing
-- Hive for local storage (plain maps, no code generation)
-- flutter_local_notifications with exact alarms
-- geolocator for location, url_launcher for the messages app
-- Trip logic is pure Dart and fully tested (75+ tests)
+- **Nothing is sent automatically.** The app opens WhatsApp or the messaging app with the text prepared, and you press send. The UI never says a message was "sent"; it says the message is *ready*.
+- **No account, no server.** Everything is stored on the device.
+- **No contact list access.** Contacts are typed in by the user.
+- **Location is used only when a message is being prepared.**
 
-## Time handling
+## Tech stack
 
-The countdown is computed from a stored UTC `endsAt`, never from a running
-timer. On launch or resume the app restores the state from `endsAt`, so
-a trip survives the app being closed.
+- Flutter / Dart
+- `go_router` for navigation
+- `hive` for local storage (plain Maps)
+- `flutter_local_notifications` for trip-end notifications
+- `geolocator` for location
+- `url_launcher` for opening WhatsApp / SMS
+- `flutter_screenutil` for responsive sizing
 
-## Limitations (MVP)
+## Getting started
 
-- Android only, tested on one device.
-- The emergency screen appears when the app is opened. Nothing is sent
-  in the background.
-- No live location sharing and no map view yet.
-- Exact alarms may be restricted by battery-saving settings on some phones.
+Requirements: Flutter SDK, an Android device or emulator.
 
-## Run it
-
-```
+```bash
+git clone https://github.com/fatmayousry987-cpu/tamnini.git
+cd tamnini
 flutter pub get
 flutter run
 ```
-Turn on "وضع التجربة" on the home screen for a 30-second trip.
 
-## Team
+### Demo mode
 
-[Fatma Yousry]
+For a quick demo without waiting for a full trip duration:
+
+```bash
+flutter run --dart-define=DEMO_MODE=true
+```
+
+### Tests and analysis
+
+```bash
+flutter analyze
+flutter test
+```
+
+The project has 181 passing tests covering the trip domain, storage, notifications scheduling, message building, and screen flows.
+
+### Build a release APK
+
+```bash
+flutter build apk --release
+```
+
+The APK is generated at `build/app/outputs/flutter-apk/app-release.apk`. A ready-to-install APK is also available under **Releases** on this repository.
+
+### First launch on Android
+
+The app asks for notification, exact alarm, and location permissions. **Exact alarm permission matters:** without it, the end-of-trip notification can arrive 20–30 seconds late.
+
+## Project structure
+
+```
+lib/
+  main.dart, app.dart     app entry and routing
+  ...                     trip domain, storage, notifications, screens, shared widgets
+design/                   UI screens exported from Figma
+SCREENS.md                screen-by-screen description
+```
+
+## Known limitations
+
+- Android only (tested on a physical Android device and emulators)
+- Messages need the user's final tap on send by design, so the app cannot guarantee delivery
+- No live map yet
+- Sending an SMS requires a working SIM line
+
+## Design
+
+UI screens were designed in Figma: https://www.figma.com/design/LXIAnc6IgRomirbuXGOvzF/%D8%B7%D9%85%D9%91%D9%86%D9%8A%D9%86%D9%8A---UI-Screens
+
+## Links
+
+- Demo video: https://youtu.be/KmffqlVtNpk
+- Hackathon page and rules: https://hackathon-girls-who-code.devpost.com/rules
+
+## Author
+
+**Fatma Yousry Gaber** — Flutter developer, Egypt.
