@@ -20,13 +20,14 @@ abstract final class AppColors {
 
   static const Color success = Color(0xFF4C9A6A);
 
-  /// The dark screen of the simulated call.
-  static const Color callBackground = Color(0xFF3A252B);
-  static const Color callTrack = Color(0xFF55404A);
-  static const Color callAvatarRing = Color(0xFF4A343B);
-  static const Color callAvatar = Color(0xFFF3CBD2);
-  static const Color callGreen = Color(0xFF3BA55D);
-  static const Color callRed = Color(0xFFE2572B);
+  /// The purple screen of the simulated call: a flat gradient, with white
+  /// text that keeps at least 4.5:1 contrast at both ends.
+  static const Color callGradientTop = Color(0xFF6C3A9C);
+  static const Color callGradientBottom = Color(0xFFA83C86);
+  static const Color callAvatarFill = Color(0x33FFFFFF);
+  static const Color callAvatarEdge = Color(0x59FFFFFF);
+  static const Color callGreen = Color(0xFF2E9E5B);
+  static const Color callRed = Color(0xFFD93A3A);
   static const Color error = Color(0xFFB3261E);
   static const Color outline = Color(0xFFEFD9D6);
 }

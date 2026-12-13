@@ -142,7 +142,9 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
 - No map in the current build.
 - SOS hint under the button: "اضغطي مطوّلاً ٣ ثواني"
 - Button "مكالمة وهمية" between the SOS block and "وصلت بالسلامة": full
-  width, 44 high, secondary style. It opens `/fake-call` over the trip.
+  width, 52 high, solid soft-pink fill (`surfaceTint`) with dark rose text
+  (`primaryDark`, about 6:1 contrast), 16 sp semibold, and a phone icon beside
+  the label. It opens `/fake-call` over the trip.
 
 ### `/` (03)
 
@@ -162,16 +164,21 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
 
 - A SIMULATED call. It uses no telephony, sends nothing, changes no trip, and
   triggers no alert. The caller name comes from the settings (default "ماما").
-- Ringing screen: "مكالمة واردة", the avatar circle with the first letter of
-  the name, the name large, "موبايل" under it, the "اسحبي للرد" track with a
-  handle she drags from right to left, and the round decline button "رفض".
+- The look follows `design/reference/`: a flat purple gradient (deep purple at
+  the top, magenta at the bottom), white text, and a large round avatar with
+  the first letter of the name. The reference image itself is never shown in
+  the app, and `design/reference/` stays out of git.
+- Ringing screen: "مكالمة واردة", the avatar circle, the name large (30 sp),
+  "موبايل" under it (17 sp), and two big round buttons (76) at the bottom:
+  green "رد" with a phone icon, and red "رفض" with an end-call icon. The
+  green button sits on the right.
 - The phone ringtone plays in a loop with a repeating vibration when the
   setting is on. The volume follows the phone ring volume, so a phone on
   silent stays silent. The ring stops on answer, on decline, on leaving the
   screen, and when the app goes to the back.
-- Answering shows the in-call screen: the caller name, a timer (mm:ss, counted
-  from the answer time), and a red end-call button "إنهاء". Ending the call, or
-  declining it, goes back to the trip.
+- Answering shows the in-call screen on the same gradient: the caller name,
+  "موبايل", a timer (mm:ss, counted from the answer time), and a red end-call
+  button "إنهاء". Ending the call, or declining it, goes back to the trip.
 - There is no real ringtone claim in the UI and no audio package.
 
 ## SMS messages

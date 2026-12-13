@@ -2,7 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tamnini/core/theme/app_colors.dart';
 import 'package:tamnini/core/theme/app_theme.dart';
 import 'package:tamnini/core/time/clock.dart';
 import 'package:tamnini/core/widgets/app_frame.dart';
@@ -121,12 +123,53 @@ void main() {
       expect(find.text('مكالمة واردة'), findsOneWidget, reason: 'label $size');
       expect(find.text('ماما'), findsOneWidget, reason: 'name $size');
       expect(find.text('موبايل'), findsOneWidget, reason: 'mobile $size');
-      expect(find.text('اسحبي للرد'), findsOneWidget, reason: 'slide $size');
+      expect(find.text('رد'), findsOneWidget, reason: 'answer $size');
       expect(find.text('رفض'), findsOneWidget, reason: 'decline $size');
+
+      // Both round buttons are large targets, and their labels are readable.
+      for (final key in [
+        FakeCallScreen.answerKey,
+        FakeCallScreen.declineKey,
+      ]) {
+        final button = find.descendant(
+          of: find.byKey(key),
+          matching: find.byType(Material),
+        );
+        expect(button, findsOneWidget, reason: 'button $key at $size');
+        final buttonSize = tester.getSize(button);
+        expect(
+          buttonSize.width,
+          greaterThanOrEqualTo(56),
+          reason: 'button width $key at $size',
+        );
+        expect(
+          buttonSize.height,
+          greaterThanOrEqualTo(56),
+          reason: 'button height $key at $size',
+        );
+      }
+
+      final label = tester.widget<Text>(find.text('رد'));
       expect(
-        find.byKey(FakeCallScreen.answerHandleKey),
-        findsOneWidget,
-        reason: 'handle $size',
+        label.style?.fontSize,
+        greaterThanOrEqualTo(AppText.button.sp),
+        reason: 'answer label size $size',
+      );
+
+      Color? buttonColor(Key key) => tester
+          .widget<Material>(
+            find.descendant(of: find.byKey(key), matching: find.byType(Material)),
+          )
+          .color;
+      expect(
+        buttonColor(FakeCallScreen.answerKey),
+        AppColors.callGreen,
+        reason: 'answer color $size',
+      );
+      expect(
+        buttonColor(FakeCallScreen.declineKey),
+        AppColors.callRed,
+        reason: 'decline color $size',
       );
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -165,16 +208,13 @@ void main() {
     expect(calls, contains('stopRinging'));
   });
 
-  testWidgets('fake call: the slide answers and shows the timer', (
+  testWidgets('fake call: the answer button answers and shows the timer', (
     tester,
   ) async {
     await pumpScreen(tester, host(), const Size(360, 800));
     await openCall(tester);
 
-    await tester.drag(
-      find.byKey(FakeCallScreen.answerHandleKey),
-      const Offset(-260, 0),
-    );
+    await tester.tap(find.byKey(FakeCallScreen.answerKey));
     await tester.pump();
     expect(tester.takeException(), isNull);
 

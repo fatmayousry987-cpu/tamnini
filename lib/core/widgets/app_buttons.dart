@@ -74,6 +74,67 @@ class AppSecondaryButton extends StatelessWidget {
   }
 }
 
+/// A solid soft-pink pill with a dark rose label and an optional icon.
+///
+/// The label is at least 16 sp and semibold, and the dark rose text on the
+/// pink fill keeps a 6:1 contrast, so the button reads clearly.
+class AppTintedButton extends StatelessWidget {
+  const AppTintedButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.height = 52,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  /// The height in design units, scaled by the screen.
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height.h,
+      width: double.infinity,
+      child: FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.surfaceTint,
+          foregroundColor: AppColors.primaryDark,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w),
+          shape: const StadiumBorder(),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20.r, color: AppColors.primaryDark),
+              SizedBox(width: AppSpacing.sm.w),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppText.button.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryDark,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The small pink pill of the design, used for hints and labels.
 class AppPill extends StatelessWidget {
   const AppPill({super.key, required this.label, this.icon, this.centered = true});

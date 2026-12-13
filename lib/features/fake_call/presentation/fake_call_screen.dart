@@ -14,9 +14,10 @@ import '../data/fake_call_ringer.dart';
 
 /// The simulated incoming call. It never touches the phone's call system.
 ///
-/// She slides the handle to answer, or taps decline. Ending the call goes back
-/// to the trip. The ringtone and the vibration run on the Android side, and
-/// stop on answer, on decline, on leave, and when the app goes to the back.
+/// She taps the green button to answer, or the red one to decline. Ending the
+/// call goes back to the trip. The ringtone and the vibration run on the
+/// Android side, and stop on answer, on decline, on leave, and when the app
+/// goes to the back.
 class FakeCallScreen extends StatefulWidget {
   const FakeCallScreen({
     super.key,
@@ -26,11 +27,8 @@ class FakeCallScreen extends StatefulWidget {
     this.ringer = const FakeCallRinger(),
   });
 
-  /// The slide track, for tests.
-  static const Key answerTrackKey = ValueKey<String>('fake-call-track');
-
-  /// The round handle she drags.
-  static const Key answerHandleKey = ValueKey<String>('fake-call-handle');
+  /// The green answer button.
+  static const Key answerKey = ValueKey<String>('fake-call-answer');
 
   static const Key declineKey = ValueKey<String>('fake-call-decline');
   static const Key endCallKey = ValueKey<String>('fake-call-end');
@@ -124,24 +122,72 @@ class _FakeCallScreenState extends State<FakeCallScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.callBackground,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.page.w,
-              vertical: AppSpacing.lg.h,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight - AppSpacing.lg.h * 2,
+      backgroundColor: AppColors.callGradientTop,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.callGradientTop, AppColors.callGradientBottom],
+          ),
+        ),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.page.w,
+                vertical: AppSpacing.xl.h,
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _answered
-                    ? _inCallChildren()
-                    : _ringingChildren(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - AppSpacing.xl.h * 2,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Column(
+                      children: _answered
+                          ? _inCallChildren()
+                          : _ringingChildren(),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(top: AppSpacing.xl.h),
+                      child: _answered
+                          ? Center(
+                              child: _CallAction(
+                                key: FakeCallScreen.endCallKey,
+                                color: AppColors.callRed,
+                                icon: Icons.call_end,
+                                label: 'إنهاء',
+                                onPressed: _endCall,
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // In RTL the first child sits on the right,
+                                // so the green button is on the right.
+                                _CallAction(
+                                  key: FakeCallScreen.answerKey,
+                                  color: AppColors.callGreen,
+                                  icon: Icons.call,
+                                  label: 'رد',
+                                  onPressed: _answer,
+                                ),
+                                _CallAction(
+                                  key: FakeCallScreen.declineKey,
+                                  color: AppColors.callRed,
+                                  icon: Icons.call_end,
+                                  label: 'رفض',
+                                  onPressed: _decline,
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -152,72 +198,25 @@ class _FakeCallScreenState extends State<FakeCallScreen>
 
   List<Widget> _ringingChildren() {
     return [
-      Text(
-        'مكالمة واردة',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: AppText.body.sp,
-          color: AppColors.onPrimary.withValues(alpha: 0.75),
-        ),
-      ),
-      AppGap(AppSpacing.xxl),
+      _ScreenLabel(text: 'مكالمة واردة'),
+      AppGap(AppSpacing.xl),
       _Avatar(name: widget.callerName),
       AppGap(AppSpacing.lg),
       _CallerName(name: widget.callerName),
       AppGap(AppSpacing.xs),
-      Text(
-        'موبايل',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: AppText.caption.sp,
-          color: AppColors.onPrimary.withValues(alpha: 0.7),
-        ),
-      ),
-      AppGap(AppSpacing.xxl),
-      _SlideToAnswer(onAnswered: _answer),
-      AppGap(AppSpacing.lg),
-      _RoundCallButton(
-        key: FakeCallScreen.declineKey,
-        color: AppColors.callRed,
-        icon: Icons.close,
-        tooltip: 'رفض',
-        onPressed: _decline,
-      ),
-      AppGap(AppSpacing.xs),
-      Text(
-        'رفض',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: AppText.caption.sp,
-          color: AppColors.onPrimary.withValues(alpha: 0.85),
-        ),
-      ),
+      _CallTypeLabel(text: 'موبايل'),
     ];
   }
 
   List<Widget> _inCallChildren() {
     return [
-      Text(
-        'مكالمة وهمية',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: AppText.body.sp,
-          color: AppColors.onPrimary.withValues(alpha: 0.75),
-        ),
-      ),
-      AppGap(AppSpacing.xxl),
+      _ScreenLabel(text: 'مكالمة وهمية'),
+      AppGap(AppSpacing.xl),
       _Avatar(name: widget.callerName),
       AppGap(AppSpacing.lg),
       _CallerName(name: widget.callerName),
       AppGap(AppSpacing.xs),
-      Text(
-        'موبايل',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: AppText.caption.sp,
-          color: AppColors.onPrimary.withValues(alpha: 0.7),
-        ),
-      ),
+      _CallTypeLabel(text: 'موبايل'),
       AppGap(AppSpacing.lg),
       Text(
         _elapsedText,
@@ -226,32 +225,35 @@ class _FakeCallScreenState extends State<FakeCallScreen>
         textDirection: TextDirection.ltr,
         style: TextStyle(
           fontSize: AppText.title.sp,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: AppColors.onPrimary,
-        ),
-      ),
-      AppGap(AppSpacing.xxl),
-      _RoundCallButton(
-        key: FakeCallScreen.endCallKey,
-        color: AppColors.callRed,
-        icon: Icons.call_end,
-        tooltip: 'إنهاء',
-        onPressed: _endCall,
-      ),
-      AppGap(AppSpacing.xs),
-      Text(
-        'إنهاء',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: AppText.caption.sp,
-          color: AppColors.onPrimary.withValues(alpha: 0.85),
         ),
       ),
     ];
   }
 }
 
-/// The big pink circle with the first letter of the caller name.
+/// The small line at the top of the call screen.
+class _ScreenLabel extends StatelessWidget {
+  const _ScreenLabel({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: AppText.button.sp,
+        fontWeight: FontWeight.w600,
+        color: AppColors.onPrimary.withValues(alpha: 0.9),
+      ),
+    );
+  }
+}
+
+/// The big circle with the first letter of the caller name.
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.name});
 
@@ -264,28 +266,20 @@ class _Avatar extends StatelessWidget {
 
     return Center(
       child: Container(
-        width: 156.r,
-        height: 156.r,
+        width: 152.r,
+        height: 152.r,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: AppColors.callAvatarRing,
+        decoration: BoxDecoration(
+          color: AppColors.callAvatarFill,
           shape: BoxShape.circle,
+          border: Border.all(color: AppColors.callAvatarEdge, width: 2.r),
         ),
-        child: Container(
-          width: 130.r,
-          height: 130.r,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.callAvatar,
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            letter,
-            style: TextStyle(
-              fontSize: 54.sp,
-              fontWeight: FontWeight.w800,
-              color: AppColors.callBackground,
-            ),
+        child: Text(
+          letter,
+          style: TextStyle(
+            fontSize: 58.sp,
+            fontWeight: FontWeight.w700,
+            color: AppColors.onPrimary,
           ),
         ),
       ),
@@ -308,8 +302,8 @@ class _CallerName extends StatelessWidget {
         textAlign: TextAlign.center,
         maxLines: 1,
         style: TextStyle(
-          fontSize: AppText.title.sp,
-          fontWeight: FontWeight.w800,
+          fontSize: 30.sp,
+          fontWeight: FontWeight.w700,
           color: AppColors.onPrimary,
         ),
       ),
@@ -317,137 +311,72 @@ class _CallerName extends StatelessWidget {
   }
 }
 
-/// A round call action with its label under it.
-class _RoundCallButton extends StatelessWidget {
-  const _RoundCallButton({
-    super.key,
-    required this.color,
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
+/// The line under the name, «موبايل».
+class _CallTypeLabel extends StatelessWidget {
+  const _CallTypeLabel({required this.text});
 
-  final Color color;
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: IconButton(
-        tooltip: tooltip,
-        onPressed: onPressed,
-        icon: Icon(icon, size: 30.r),
-        color: AppColors.onPrimary,
-        style: IconButton.styleFrom(
-          backgroundColor: color,
-          fixedSize: Size(64.r, 64.r),
-          shape: const CircleBorder(),
-        ),
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: AppText.subtitle.sp,
+        fontWeight: FontWeight.w400,
+        color: AppColors.onPrimary.withValues(alpha: 0.85),
       ),
     );
   }
 }
 
-/// The track with the text «اسحبي للرد» and the handle she drags to answer.
-class _SlideToAnswer extends StatefulWidget {
-  const _SlideToAnswer({required this.onAnswered});
+/// A big round call button with its label under it.
+class _CallAction extends StatelessWidget {
+  const _CallAction({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
-  final VoidCallback onAnswered;
-
-  @override
-  State<_SlideToAnswer> createState() => _SlideToAnswerState();
-}
-
-class _SlideToAnswerState extends State<_SlideToAnswer> {
-  /// How far the handle went, from 0 at the start to 1 at the end.
-  double _fraction = 0;
-
-  /// The answer point: most of the track, so a light touch does not answer.
-  static const double _answerAt = 0.85;
-
-  void _onDrag(DragUpdateDetails details, double travel) {
-    if (travel <= 0) return;
-    // Right to left: a left drag grows the fraction.
-    final next = (_fraction - details.delta.dx / travel).clamp(0.0, 1.0);
-    setState(() => _fraction = next);
-    if (next >= _answerAt) {
-      setState(() => _fraction = 1);
-      widget.onAnswered();
-    }
-  }
-
-  void _onDragEnd(DragEndDetails details) {
-    if (_fraction < _answerAt) setState(() => _fraction = 0);
-  }
+  final Color color;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final height = 60.h;
-    final handle = 52.r;
-    final inset = 4.w;
+    final size = 76.r;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final travel = constraints.maxWidth - handle - inset * 2;
-        return SizedBox(
-          key: FakeCallScreen.answerTrackKey,
-          height: height,
-          width: double.infinity,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: (details) => _onDrag(details, travel),
-            onHorizontalDragEnd: _onDragEnd,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.callTrack,
-                      borderRadius: BorderRadius.circular(height / 2),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: Text(
-                    'اسحبي للرد',
-                    style: TextStyle(
-                      fontSize: AppText.body.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.onPrimary,
-                    ),
-                  ),
-                ),
-                Positioned.directional(
-                  textDirection: TextDirection.rtl,
-                  start: inset + _fraction * travel,
-                  top: (height - handle) / 2,
-                  child: GestureDetector(
-                    key: FakeCallScreen.answerHandleKey,
-                    onHorizontalDragUpdate: (details) =>
-                        _onDrag(details, travel),
-                    onHorizontalDragEnd: _onDragEnd,
-                    child: Container(
-                      width: handle,
-                      height: handle,
-                      decoration: const BoxDecoration(
-                        color: AppColors.callGreen,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.call,
-                        size: 26.r,
-                        color: AppColors.onPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: color,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(icon, size: 34.r, color: AppColors.onPrimary),
             ),
           ),
-        );
-      },
+        ),
+        AppGap(AppSpacing.sm),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: AppText.button.sp,
+            fontWeight: FontWeight.w600,
+            color: AppColors.onPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

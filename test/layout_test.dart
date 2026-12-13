@@ -173,6 +173,26 @@ void main() {
         findsOneWidget,
         reason: 'fake call label at $size',
       );
+      // The label is readable: 16 sp, semibold, with a phone icon beside it.
+      expect(
+        find.descendant(
+          of: find.byKey(TripScreen.fakeCallKey),
+          matching: find.byIcon(Icons.phone_in_talk),
+        ),
+        findsOneWidget,
+        reason: 'fake call icon at $size',
+      );
+      final fakeCallLabel = tester.widget<Text>(find.text('مكالمة وهمية'));
+      expect(
+        fakeCallLabel.style?.fontSize,
+        greaterThanOrEqualTo(AppText.button.sp),
+        reason: 'fake call label size at $size',
+      );
+      expect(
+        fakeCallLabel.style?.fontWeight,
+        FontWeight.w600,
+        reason: 'fake call label weight at $size',
+      );
       await disposeScreen(tester);
     }
   });

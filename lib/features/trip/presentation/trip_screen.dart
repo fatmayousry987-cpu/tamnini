@@ -135,13 +135,11 @@ class _TripScreenState extends State<TripScreen>
                   ),
                 ),
                 AppGap(AppSpacing.lg),
-                SizedBox(
-                  height: 44.h,
-                  child: AppSecondaryButton(
-                    key: TripScreen.fakeCallKey,
-                    label: 'مكالمة وهمية',
-                    onPressed: () => context.push('/fake-call'),
-                  ),
+                AppTintedButton(
+                  key: TripScreen.fakeCallKey,
+                  label: 'مكالمة وهمية',
+                  icon: Icons.phone_in_talk,
+                  onPressed: () => context.push('/fake-call'),
                 ),
                 AppGap(AppSpacing.md),
                 AppPrimaryButton(
