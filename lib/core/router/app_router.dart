@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/arrival_check/presentation/arrival_check_screen.dart';
 import '../../features/contacts/data/contacts_store.dart';
 import '../../features/escalation/presentation/escalation_screen.dart';
+import '../../features/fake_call/presentation/fake_call_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/contacts_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
@@ -35,6 +36,9 @@ const List<String> onboardingLocations = [
 /// The routes that stay open while no trip is running.
 const List<String> extraLocations = ['/settings'];
 
+/// The simulated call. It opens over a running trip and never changes it.
+const String fakeCallLocation = '/fake-call';
+
 /// The route the app must show when a trip is idle or confirmed.
 ///
 /// A first launch goes to onboarding. A running trip is never interrupted,
@@ -48,6 +52,13 @@ String routeForStart(TripState state, bool onboardingDone, String location) {
     return onboardingLocations.contains(location) ? location : '/onboarding';
   }
   if (startable && extraLocations.contains(location)) return location;
+  // The call is opened from the trip, so it stays open while the trip runs.
+  // A call that is on screen when the time is over closes to the arrival
+  // check, because the state then keeps its own route.
+  if (location == fakeCallLocation &&
+      (state is TripActive || state is TripArrivalPending)) {
+    return location;
+  }
   return normal;
 }
 
@@ -109,6 +120,14 @@ GoRouter createRouter({
         path: '/trip',
         builder: (context, state) =>
             TripScreen(controller: controller, clock: clock),
+      ),
+      GoRoute(
+        path: fakeCallLocation,
+        builder: (context, state) => FakeCallScreen(
+          callerName: settingsStore.fakeCallName,
+          soundAndVibration: settingsStore.fakeCallSound,
+          clock: clock,
+        ),
       ),
       GoRoute(
         path: '/arrival-check',

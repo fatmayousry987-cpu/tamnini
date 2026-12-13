@@ -39,6 +39,21 @@ class SettingsScreen extends StatefulWidget {
   static const Key nameSaveKey = ValueKey<String>('settings-name-save');
   static const Key nameCancelKey = ValueKey<String>('settings-name-cancel');
   static const Key addContactKey = ValueKey<String>('settings-add-contact');
+  static const Key fakeCallNameRowKey = ValueKey<String>(
+    'settings-fake-call-name-row',
+  );
+  static const Key fakeCallNameFieldKey = ValueKey<String>(
+    'settings-fake-call-name-field',
+  );
+  static const Key fakeCallNameSaveKey = ValueKey<String>(
+    'settings-fake-call-name-save',
+  );
+  static const Key fakeCallNameCancelKey = ValueKey<String>(
+    'settings-fake-call-name-cancel',
+  );
+  static const Key fakeCallSoundKey = ValueKey<String>(
+    'settings-fake-call-sound',
+  );
 
   /// The delete button of one contact.
   static Key deleteKey(String id) => ValueKey<String>('settings-delete-$id');
@@ -54,12 +69,16 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late String _name;
   late List<Contact> _contacts;
+  late String _fakeCallName;
+  late bool _fakeCallSound;
 
   @override
   void initState() {
     super.initState();
     _name = widget.settingsStore.userName;
     _contacts = widget.contactsStore.loadAll();
+    _fakeCallName = widget.settingsStore.fakeCallName;
+    _fakeCallSound = widget.settingsStore.fakeCallSound;
   }
 
   void _tell(String text) {
@@ -73,6 +92,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Show the new name at once; storage follows on its own.
     setState(() => _name = name);
     if (widget.persist) unawaited(widget.settingsStore.setUserName(name));
+  }
+
+  Future<void> _editFakeCallName() async {
+    final name = await showFakeCallNameSheet(context, initial: _fakeCallName);
+    if (name == null) return;
+
+    setState(() => _fakeCallName = name);
+    if (widget.persist) unawaited(widget.settingsStore.setFakeCallName(name));
+  }
+
+  Future<void> _setFakeCallSound(bool value) async {
+    setState(() => _fakeCallSound = value);
+    if (widget.persist) unawaited(widget.settingsStore.setFakeCallSound(value));
   }
 
   Future<void> _addContact() async {
@@ -264,6 +296,97 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+          AppGap(AppSpacing.md),
+          AppCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg.w,
+              vertical: AppSpacing.xs.h,
+            ),
+            child: Column(
+              children: [
+                InkWell(
+                  key: SettingsScreen.fakeCallNameRowKey,
+                  onTap: _editFakeCallName,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'اسم المكالمة الوهمية',
+                                style: TextStyle(
+                                  fontSize: AppText.subtitle.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.text,
+                                ),
+                              ),
+                              Text(
+                                'اللي هتظهر على الشاشة',
+                                style: TextStyle(
+                                  fontSize: AppText.caption.sp,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.sm.w),
+                        AppPill(label: _fakeCallName),
+                      ],
+                    ),
+                  ),
+                ),
+                Divider(height: AppSpacing.md.h * 2),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xs.h),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'الصوت والاهتزاز',
+                              style: TextStyle(
+                                fontSize: AppText.subtitle.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
+                              ),
+                            ),
+                            Text(
+                              'رنّة وهزّة المكالمة',
+                              style: TextStyle(
+                                fontSize: AppText.caption.sp,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        key: SettingsScreen.fakeCallSoundKey,
+                        value: _fakeCallSound,
+                        onChanged: _setFakeCallSound,
+                        activeThumbColor: AppColors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppGap(AppSpacing.lg),
+          Text(
+            'التغييرات بتتحفظ أول بأول',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.caption.sp,
+              color: AppColors.textMuted,
+            ),
+          ),
         ],
       ),
     );
@@ -359,6 +482,130 @@ Future<String?> showNameSheet(BuildContext context, {required String initial}) {
     ),
     builder: (context) => NameSheet(initial: initial),
   );
+}
+
+/// Opens the caller-name form in a bottom sheet, like the name form, so the
+/// keyboard never clips it.
+Future<String?> showFakeCallNameSheet(
+  BuildContext context, {
+  required String initial,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) => FakeCallNameSheet(initial: initial),
+  );
+}
+
+/// Asks for the caller name of the simulated call.
+class FakeCallNameSheet extends StatefulWidget {
+  const FakeCallNameSheet({super.key, required this.initial});
+
+  final String initial;
+
+  /// The error of an empty name.
+  static const String emptyError = 'اكتبي اسم للمكالمة';
+
+  @override
+  State<FakeCallNameSheet> createState() => _FakeCallNameSheetState();
+}
+
+class _FakeCallNameSheetState extends State<FakeCallNameSheet> {
+  late final TextEditingController _controller;
+  bool _showError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initial);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _controller.text.trim();
+    if (name.isEmpty) {
+      setState(() => _showError = true);
+      return;
+    }
+    Navigator.of(context).pop(
+      name.length > SettingsStore.fakeCallNameMaxLength
+          ? name.substring(0, SettingsStore.fakeCallNameMaxLength)
+          : name,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.page.w,
+          AppSpacing.lg.h,
+          AppSpacing.page.w,
+          AppSpacing.lg.h,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'اسم المكالمة الوهمية',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppText.subtitle.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+            AppGap(AppSpacing.lg),
+            TextField(
+              key: SettingsScreen.fakeCallNameFieldKey,
+              controller: _controller,
+              autofocus: true,
+              maxLength: SettingsStore.fakeCallNameMaxLength,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              decoration: InputDecoration(
+                labelText: 'الاسم',
+                hintText: 'ماما',
+                errorText: _showError ? FakeCallNameSheet.emptyError : null,
+              ),
+            ),
+            AppGap(AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: SettingsScreen.fakeCallNameCancelKey,
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('إلغاء'),
+                ),
+                SizedBox(width: AppSpacing.sm.w),
+                FilledButton(
+                  key: SettingsScreen.fakeCallNameSaveKey,
+                  onPressed: _save,
+                  child: const Text('حفظ'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Asks for her name. The same rule as the onboarding page: it is not empty.

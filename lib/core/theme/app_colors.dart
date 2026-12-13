@@ -19,6 +19,14 @@ abstract final class AppColors {
   static const Color textMuted = Color(0xFF7B6A66);
 
   static const Color success = Color(0xFF4C9A6A);
+
+  /// The dark screen of the simulated call.
+  static const Color callBackground = Color(0xFF3A252B);
+  static const Color callTrack = Color(0xFF55404A);
+  static const Color callAvatarRing = Color(0xFF4A343B);
+  static const Color callAvatar = Color(0xFFF3CBD2);
+  static const Color callGreen = Color(0xFF3BA55D);
+  static const Color callRed = Color(0xFFE2572B);
   static const Color error = Color(0xFFB3261E);
   static const Color outline = Color(0xFFEFD9D6);
 }

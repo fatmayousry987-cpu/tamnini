@@ -1,6 +1,6 @@
 # Screens and routes
 
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 Images are exported from Figma at 1x PNG and live in `design/`. The file names below match exactly (case-sensitive). `SCREENS.md` is the source of truth for routes and behavior. The images are for layout only.
 
@@ -30,6 +30,10 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
   needs at least one contact.
 - A running trip is never interrupted. /trip, /arrival-check and /escalation keep
   their own route.
+- /fake-call stays open while the trip is active or waiting for the arrival
+  check. Opening or closing it never changes the trip, and `endsAt` stays the
+  source of truth. Without a trip it falls back to the normal route of the
+  state.
 
 ## Trip flow
 
@@ -121,13 +125,24 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
   last contact cannot be deleted: "لازم يفضل عندك جهة اتصال واحدة على الأقل".
 - Card "طريقة الإرسال": read-only. "طمّنيني بيفتح واتساب لو فيه نت، أو تطبيق
   الرسائل لو مفيش نت. انتي اللي بتدوسي إرسال بنفسك."
-- No automatic sending option. There are no fake-call settings in this build.
+- Card "مكالمة وهمية":
+  - Row "اسم المكالمة الوهمية", subtitle "اللي هتظهر على الشاشة", with the
+    current name (default "ماما"). Tap opens a bottom sheet with one field.
+    The name must be non-empty and at most 20 characters. An empty name shows
+    "اكتبي اسم للمكالمة". Saved with `SettingsStore.setFakeCallName`.
+  - Row "الصوت والاهتزاز", subtitle "رنّة وهزّة المكالمة", one toggle, on by
+    default. It controls the ringtone and the vibration together. Saved with
+    `SettingsStore.setFakeCallSound`.
+- Footer: "التغييرات بتتحفظ أول بأول".
+- No automatic sending option, and no fake-call option that sends anything.
 - The screen keeps its route while the trip is idle or confirmed.
 
 ### `/trip` (02)
 
 - No map in the current build.
 - SOS hint under the button: "اضغطي مطوّلاً ٣ ثواني"
+- Button "مكالمة وهمية" between the SOS block and "وصلت بالسلامة": full
+  width, 44 high, secondary style. It opens `/fake-call` over the trip.
 
 ### `/` (03)
 
@@ -145,8 +160,19 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
 
 ### `/fake-call` (01)
 
-- Incoming call screen with a slide-to-answer control and a decline button.
-- Caller name comes from Settings ("اسم المكالمة الوهمية").
+- A SIMULATED call. It uses no telephony, sends nothing, changes no trip, and
+  triggers no alert. The caller name comes from the settings (default "ماما").
+- Ringing screen: "مكالمة واردة", the avatar circle with the first letter of
+  the name, the name large, "موبايل" under it, the "اسحبي للرد" track with a
+  handle she drags from right to left, and the round decline button "رفض".
+- The phone ringtone plays in a loop with a repeating vibration when the
+  setting is on. The volume follows the phone ring volume, so a phone on
+  silent stays silent. The ring stops on answer, on decline, on leaving the
+  screen, and when the app goes to the back.
+- Answering shows the in-call screen: the caller name, a timer (mm:ss, counted
+  from the answer time), and a red end-call button "إنهاء". Ending the call, or
+  declining it, goes back to the trip.
+- There is no real ringtone claim in the UI and no audio package.
 
 ## SMS messages
 

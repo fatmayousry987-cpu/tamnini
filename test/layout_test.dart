@@ -161,6 +161,18 @@ void main() {
     for (final size in _sizes) {
       await pumpScreen(tester, tripScreen(), size);
       expect(tester.takeException(), isNull, reason: 'trip at $size');
+
+      // The simulated call button sits between the SOS block and arrival.
+      expect(
+        find.byKey(TripScreen.fakeCallKey),
+        findsOneWidget,
+        reason: 'fake call button at $size',
+      );
+      expect(
+        find.text('مكالمة وهمية'),
+        findsOneWidget,
+        reason: 'fake call label at $size',
+      );
       await disposeScreen(tester);
     }
   });

@@ -50,4 +50,47 @@ void main() {
 
     expect(settings.userName, '');
   });
+
+  test('settings: the fake call has safe defaults', () async {
+    expect(settings.fakeCallName, SettingsStore.defaultFakeCallName);
+    expect(settings.fakeCallSound, isTrue);
+  });
+
+  test('settings: the fake call name is trimmed and kept', () async {
+    await settings.setFakeCallName('  ماما  ');
+
+    expect(settings.fakeCallName, 'ماما');
+    expect(SettingsStore(HiveBoxes.settingsBox).fakeCallName, 'ماما');
+  });
+
+  test('settings: the fake call name is at most 20 characters', () async {
+    await settings.setFakeCallName('أحمد محمد علي حسن محمود سيد');
+
+    expect(settings.fakeCallName.length, SettingsStore.fakeCallNameMaxLength);
+  });
+
+  test('settings: an empty fake call name falls back to the default', () async {
+    await settings.setFakeCallName('   ');
+
+    expect(settings.fakeCallName, SettingsStore.defaultFakeCallName);
+  });
+
+  test('settings: bad stored fake call values fall back safely', () async {
+    await HiveBoxes.settingsBox.put(SettingsStore.fakeCallNameKey, 42);
+    await HiveBoxes.settingsBox.put(SettingsStore.fakeCallSoundKey, 'yes');
+
+    expect(settings.fakeCallName, SettingsStore.defaultFakeCallName);
+    expect(settings.fakeCallSound, isTrue);
+
+    await HiveBoxes.settingsBox.put(SettingsStore.fakeCallNameKey, '  ');
+
+    expect(settings.fakeCallName, SettingsStore.defaultFakeCallName);
+  });
+
+  test('settings: the fake call sound is remembered', () async {
+    await settings.setFakeCallSound(false);
+
+    expect(settings.fakeCallSound, isFalse);
+    expect(SettingsStore(HiveBoxes.settingsBox).fakeCallSound, isFalse);
+  });
 }

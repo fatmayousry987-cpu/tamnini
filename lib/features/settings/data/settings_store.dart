@@ -10,6 +10,14 @@ class SettingsStore {
   static const String onboardingDoneKey = 'onboardingDone';
   static const String tripMinutesKey = 'tripMinutes';
   static const String nameKey = 'name';
+  static const String fakeCallNameKey = 'fakeCallName';
+  static const String fakeCallSoundKey = 'fakeCallSound';
+
+  /// The caller name when she never changed it.
+  static const String defaultFakeCallName = 'ماما';
+
+  /// The longest caller name the sheet accepts.
+  static const int fakeCallNameMaxLength = 20;
 
   final Box<dynamic> _box;
 
@@ -40,6 +48,37 @@ class SettingsStore {
 
   Future<void> setUserName(String name) async {
     await _box.put(nameKey, name.trim());
+  }
+
+  /// The caller name of the simulated call. Never empty.
+  String get fakeCallName {
+    final value = _box.get(fakeCallNameKey);
+    if (value is! String) return defaultFakeCallName;
+    final name = value.trim();
+    if (name.isEmpty) return defaultFakeCallName;
+    if (name.length > fakeCallNameMaxLength) {
+      return name.substring(0, fakeCallNameMaxLength);
+    }
+    return name;
+  }
+
+  Future<void> setFakeCallName(String name) async {
+    var safe = name.trim();
+    if (safe.isEmpty) safe = defaultFakeCallName;
+    if (safe.length > fakeCallNameMaxLength) {
+      safe = safe.substring(0, fakeCallNameMaxLength);
+    }
+    await _box.put(fakeCallNameKey, safe);
+  }
+
+  /// True when the simulated call rings and vibrates.
+  bool get fakeCallSound {
+    final value = _box.get(fakeCallSoundKey);
+    return value is bool ? value : true;
+  }
+
+  Future<void> setFakeCallSound(bool value) async {
+    await _box.put(fakeCallSoundKey, value);
   }
 
   /// True when onboarding was finished.

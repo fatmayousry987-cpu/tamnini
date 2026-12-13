@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
@@ -24,6 +25,9 @@ class TripScreen extends StatefulWidget {
 
   final TripController controller;
   final Clock clock;
+
+  /// The simulated call button.
+  static const Key fakeCallKey = ValueKey<String>('trip-fake-call');
 
   @override
   State<TripScreen> createState() => _TripScreenState();
@@ -131,6 +135,15 @@ class _TripScreenState extends State<TripScreen>
                   ),
                 ),
                 AppGap(AppSpacing.lg),
+                SizedBox(
+                  height: 44.h,
+                  child: AppSecondaryButton(
+                    key: TripScreen.fakeCallKey,
+                    label: 'مكالمة وهمية',
+                    onPressed: () => context.push('/fake-call'),
+                  ),
+                ),
+                AppGap(AppSpacing.md),
                 AppPrimaryButton(
                   label: 'وصلت بالسلامة',
                   onPressed: widget.controller.confirmArrival,

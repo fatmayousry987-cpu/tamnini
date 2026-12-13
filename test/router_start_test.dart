@@ -47,6 +47,23 @@ void main() {
     expect(routeForStart(const TripConfirmed(), true, '/permissions'), '/');
   });
 
+  test('start route: the fake call stays open while a trip runs', () {
+    expect(
+      routeForStart(TripActive(endsAt: endsAt), true, fakeCallLocation),
+      fakeCallLocation,
+    );
+    // A call on screen when the time is over keeps its own screen, and
+    // closing it goes to the arrival check.
+    expect(
+      routeForStart(TripArrivalPending(endsAt: endsAt), true, fakeCallLocation),
+      '/fake-call',
+    );
+    expect(routeForStart(TripEscalated(endsAt: endsAt), true, '/fake-call'), '/escalation');
+
+    // Without a trip the call is not reachable.
+    expect(routeForStart(const TripIdle(), true, fakeCallLocation), '/');
+  });
+
   test('start route: settings stays open on an idle trip', () {
     expect(routeForStart(const TripIdle(), true, '/settings'), '/settings');
     expect(

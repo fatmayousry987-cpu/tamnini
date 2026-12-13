@@ -31,6 +31,8 @@ void main() {
     settingsStore = SettingsStore(HiveBoxes.settingsBox);
     contactsStore = ContactsStore(HiveBoxes.contactsBox);
     await settingsStore.setUserName('فاطمة');
+    // Not «ماما», so the contact name finders stay unambiguous.
+    await settingsStore.setFakeCallName('نور');
     await contactsStore.upsert(
       const Contact(id: 'c1', name: 'ماما', phone: '01000000000'),
     );
@@ -106,11 +108,27 @@ void main() {
         findsOneWidget,
         reason: 'contacts at $size',
       );
-      expect(find.text('ماما'), findsOneWidget, reason: 'contact at $size');
+      // The saved contact and the fake call name are both «ماما».
+      expect(find.text('ماما'), findsWidgets, reason: 'contact at $size');
       expect(
         find.text('طريقة الإرسال'),
         findsOneWidget,
         reason: 'method at $size',
+      );
+      expect(
+        find.text('اسم المكالمة الوهمية'),
+        findsOneWidget,
+        reason: 'call name at $size',
+      );
+      expect(
+        find.text('الصوت والاهتزاز'),
+        findsOneWidget,
+        reason: 'call sound at $size',
+      );
+      expect(
+        find.text('التغييرات بتتحفظ أول بأول'),
+        findsOneWidget,
+        reason: 'footer at $size',
       );
       expect(
         find.byKey(SettingsScreen.addContactKey),
@@ -143,6 +161,76 @@ void main() {
     await tester.ensureVisible(find.byKey(SettingsScreen.nameSaveKey));
     await tester.pumpAndSettle();
     expect(find.byKey(SettingsScreen.nameSaveKey), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings: the fake call name sheet fits with the keyboard', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const Size(320, 480), keyboard: true);
+
+    await tester.ensureVisible(find.byKey(SettingsScreen.fakeCallNameRowKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SettingsScreen.fakeCallNameRowKey));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(
+      find.byKey(SettingsScreen.fakeCallNameFieldKey),
+      'أحمد',
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byKey(SettingsScreen.fakeCallNameSaveKey));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(SettingsScreen.fakeCallNameSaveKey), findsOneWidget);
+  });
+
+  testWidgets('settings: she edits the fake call name', (tester) async {
+    await pumpScreen(tester, const Size(360, 800));
+
+    await tester.ensureVisible(find.byKey(SettingsScreen.fakeCallNameRowKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SettingsScreen.fakeCallNameRowKey));
+    await tester.pumpAndSettle();
+
+    // An empty name shows an error and stays in the sheet.
+    await tester.enterText(
+      find.byKey(SettingsScreen.fakeCallNameFieldKey),
+      '  ',
+    );
+    await tester.tap(find.byKey(SettingsScreen.fakeCallNameSaveKey));
+    await tester.pumpAndSettle();
+    expect(find.text(FakeCallNameSheet.emptyError), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(SettingsScreen.fakeCallNameFieldKey),
+      'أحمد',
+    );
+    await tester.tap(find.byKey(SettingsScreen.fakeCallNameSaveKey));
+    await pumpAfterWrite(tester);
+
+    expect(find.text('أحمد'), findsOneWidget);
+    expect(
+      find.byKey(SettingsScreen.fakeCallNameFieldKey),
+      findsNothing,
+    );
+  });
+
+  testWidgets('settings: she turns the fake call sound off', (tester) async {
+    await pumpScreen(tester, const Size(360, 800));
+
+    final toggle = find.byKey(SettingsScreen.fakeCallSoundKey);
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+
+    await tester.tap(toggle);
+    await tester.pump();
+
+    expect(tester.widget<Switch>(toggle).value, isFalse);
     expect(tester.takeException(), isNull);
   });
 
