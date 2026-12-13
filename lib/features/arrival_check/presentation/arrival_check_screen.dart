@@ -5,11 +5,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
+import '../../../shared/utils/arabic_digits.dart';
 import '../../../shared/widgets/grace_badge.dart';
 import '../../trip/application/trip_controller.dart';
 import '../../trip/domain/trip_clock.dart';
@@ -122,8 +124,13 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
             onPressed: widget.controller.extend,
           ),
           AppGap(AppSpacing.lg),
-          const Center(
-            child: AppPill(label: 'هنفتحلك شاشة التنبيه بعد ٥٩ ثانية'),
+          Center(
+            child: AppPill(
+              label:
+                  'هنفتحلك شاشة التنبيه بعد '
+                  '${arabicDigits(AppConfig.arrivalCheckGraceSeconds.toString())} '
+                  'ثانية',
+            ),
           ),
         ],
       ),

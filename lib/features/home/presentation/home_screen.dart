@@ -119,8 +119,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Asks for the permissions once, then starts the trip.
   Future<void> _startTrip() async {
-    // Location is only for the message link. It never blocks the start.
-    unawaited(_requestLocationPermission());
+    // The alert needs someone to reach, the same rule as the settings and the
+    // onboarding screens.
+    if (_contacts.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ضيفي جهة اتصال واحدة على الأقل')),
+      );
+      context.go('/contacts');
+      return;
+    }
+
+    // Android drops a second permission dialog that comes at the same time,
+    // so the two run one after the other.
+    await _requestLocationPermission();
     final notificationsAllowed = await _requestNotifications();
     if (!mounted) return;
 

@@ -106,9 +106,11 @@ class TripController extends ChangeNotifier {
     await escalate();
   }
 
-  /// The user says she arrived.
+  /// The user says she arrived. A second call after the first does nothing.
   Future<void> confirmArrival() async {
-    await _apply(TripTransitions.confirmArrival(_state));
+    final current = _state;
+    if (current is! TripActive && current is! TripArrivalPending) return;
+    await _apply(TripTransitions.confirmArrival(current));
     await _scheduler.cancelArrivalCheck();
   }
 

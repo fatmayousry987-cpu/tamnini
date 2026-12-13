@@ -45,7 +45,12 @@ class LocalNotificationScheduler implements NotificationScheduler {
     final android = _android;
     if (android == null) return false;
 
-    return await android.requestNotificationsPermission() ?? false;
+    final asked = await android.requestNotificationsPermission();
+    if (asked != null) return asked;
+    // Android 12 and older have no notification dialog, so the request
+    // returns nothing there. Read the phone's switch instead, or the app
+    // would say the notifications are off when they are on.
+    return await android.areNotificationsEnabled() ?? false;
   }
 
   @override

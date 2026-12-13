@@ -47,6 +47,32 @@ void main() {
     tempDir.deleteSync(recursive: true);
   });
 
+  test('controller: a second confirm or escalate does not throw', () async {
+    await controller.startTrip();
+
+    await controller.confirmArrival();
+    await controller.confirmArrival();
+
+    expect(controller.state, isA<TripConfirmed>());
+
+    await controller.startTrip();
+    await controller.escalate();
+    await controller.escalate();
+
+    expect(controller.state, isA<TripEscalated>());
+    expect((controller.state as TripEscalated).isSos, isFalse);
+  });
+
+  test('controller: escalate from the SOS button keeps the flag', () async {
+    await controller.startTrip();
+
+    await controller.escalate(isSos: true);
+
+    expect(controller.state, isA<TripEscalated>());
+    expect((controller.state as TripEscalated).isSos, isTrue);
+    expect((store.load() as TripEscalated).isSos, isTrue);
+  });
+
   test('controller: start saves an active trip and schedules the arrival check', () async {
     await controller.startTrip();
 

@@ -8,8 +8,22 @@ class AppConfig {
   /// Demo trip length in seconds.
   static const int demoTripSeconds = 30;
 
+  /// True when the build uses the short demo times (8 s to answer).
+  /// Set with `--dart-define=DEMO_MODE=true`. Off by default.
+  static const bool demoMode = bool.fromEnvironment('DEMO_MODE');
+
   /// Time to answer on the arrival check screen.
-  static const int arrivalCheckGraceSeconds = 59;
+  static const int normalArrivalCheckGraceSeconds = 59;
+  static const int demoArrivalCheckGraceSeconds = 8;
+
+  /// The grace, from [demoMode]. The screens read the same value.
+  static const int arrivalCheckGraceSeconds = demoMode
+      ? demoArrivalCheckGraceSeconds
+      : normalArrivalCheckGraceSeconds;
+
+  /// The same choice, for a test that checks both values.
+  static int graceSeconds({bool demo = demoMode}) =>
+      demo ? demoArrivalCheckGraceSeconds : normalArrivalCheckGraceSeconds;
 
   /// Hold time for the SOS button.
   static const int sosHoldSeconds = 3;
