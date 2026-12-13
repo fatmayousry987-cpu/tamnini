@@ -98,7 +98,6 @@ The app asks for notification, exact alarm, and location permissions. **Exact al
 lib/
   main.dart, app.dart     app entry and routing
   ...                     trip domain, storage, notifications, screens, shared widgets
-design/                   UI screens exported from Figma
 SCREENS.md                screen-by-screen description
 ```
 
