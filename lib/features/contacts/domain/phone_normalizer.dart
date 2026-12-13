@@ -1,8 +1,20 @@
 /// Cleans a phone number into one stored form, and checks Egyptian mobiles.
 abstract final class PhoneNormalizer {
-  /// Removes spaces, dashes and parentheses.
+  /// Arabic-Indic and Persian digits, mapped to the ASCII digit of each.
+  static const List<String> _digitRuns = [
+    '٠١٢٣٤٥٦٧٨٩',
+    '۰۱۲۳۴۵۶۷۸۹',
+  ];
+
+  /// Every digit becomes ASCII, then spaces, dashes and parentheses go.
   static String _clean(String input) {
-    return input.replaceAll(RegExp(r'[\s\-()]'), '');
+    var cleaned = input;
+    for (var index = 0; index < _digitRuns.length; index++) {
+      for (var digit = 0; digit < 10; digit++) {
+        cleaned = cleaned.replaceAll(_digitRuns[index][digit], '$digit');
+      }
+    }
+    return cleaned.replaceAll(RegExp(r'[\s\-()]'), '');
   }
 
   /// Removes spaces, dashes and parentheses, then fixes the country prefix.

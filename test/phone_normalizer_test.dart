@@ -31,6 +31,16 @@ void main() {
     expect(PhoneNormalizer.normalize(''), '');
   });
 
+  test('phone: Arabic-Indic digits become ASCII digits', () {
+    expect(PhoneNormalizer.normalize('٠١٠١٢٣٤٥٦٧٨'), '+201012345678');
+    expect(PhoneNormalizer.isValidEgyptian('٠١٠١٢٣٤٥٦٧٨'), isTrue);
+  });
+
+  test('phone: Persian digits become ASCII digits', () {
+    expect(PhoneNormalizer.normalize('۰۱۰۱۲۳۴۵۶۷۸'), '+201012345678');
+    expect(PhoneNormalizer.isValidEgyptian('۰۱۰۱۲۳۴۵۶۷۸'), isTrue);
+  });
+
   test('phone: an Egyptian mobile is valid', () {
     for (final number in const [
       '01012345678',
