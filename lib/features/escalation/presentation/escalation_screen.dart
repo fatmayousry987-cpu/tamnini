@@ -279,23 +279,16 @@ class _EscalationScreenState extends State<EscalationScreen> {
               width: 172.w,
               height: 172.w,
               decoration: BoxDecoration(
-                color: context.colors.success.withValues(alpha: 0.15),
+                color: context.colors.primary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Center(
-                child: Container(
-                  width: 118.w,
-                  height: 118.w,
-                  decoration: BoxDecoration(
-                    color: context.colors.success,
-                    shape: BoxShape.circle,
+                                  child: Icon(
+                    // Nothing was sent yet, so this is a warning, not a success.
+                    Icons.notifications_active_outlined,
+                    size: 84.r,
+                    color: context.colors.primary,
                   ),
-                  child: Icon(
-                    Icons.check,
-                    size: 56.r,
-                    color: context.colors.onPrimary,
-                  ),
-                ),
               ),
             ),
           ),
