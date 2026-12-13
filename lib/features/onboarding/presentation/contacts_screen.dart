@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -105,7 +105,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
         centerVertically: true,
         topPadding: AppSpacing.xl.h,
         children: [
-          Icon(Icons.wb_sunny_outlined, size: 30.r, color: AppColors.secondary),
+          Icon(
+            Icons.wb_sunny_outlined,
+            size: 30.r,
+            color: context.colors.secondary,
+          ),
           AppGap(AppSpacing.sm),
           Text(
             'جهات الاتصال',
@@ -113,7 +117,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             style: TextStyle(
               fontSize: AppText.title.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.primary,
+              color: context.colors.primary,
             ),
           ),
           AppGap(AppSpacing.xs),
@@ -122,7 +126,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               height: 1.6,
             ),
           ),
@@ -136,14 +140,18 @@ class _ContactsScreenState extends State<ContactsScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: AppText.body.sp,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                         height: 1.6,
                       ),
                     ),
                   )
                 : Column(
                     children: [
-                      for (var index = 0; index < _contacts.length; index++) ...[
+                      for (
+                        var index = 0;
+                        index < _contacts.length;
+                        index++
+                      ) ...[
                         if (index > 0) const Divider(height: 1),
                         _ContactRow(
                           contact: _contacts[index],
@@ -167,7 +175,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
           AppGap(AppSpacing.lg),
@@ -178,7 +186,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
               style: TextStyle(
                 fontSize: AppText.body.sp,
                 fontWeight: FontWeight.w600,
-                color: AppColors.error,
+                color: context.colors.error,
               ),
             ),
             AppGap(AppSpacing.sm),
@@ -194,7 +202,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               height: 1.6,
             ),
           ),
@@ -230,13 +238,13 @@ class _ContactRow extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 20.r,
-              backgroundColor: AppColors.surfaceTint,
+              backgroundColor: context.colors.surfaceTint,
               child: Text(
                 letter,
                 style: TextStyle(
                   fontSize: AppText.subtitle.sp,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
               ),
             ),
@@ -252,7 +260,7 @@ class _ContactRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppText.subtitle.sp,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                   Text(
@@ -262,7 +270,7 @@ class _ContactRow extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
                       fontSize: AppText.caption.sp,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
                 ],
@@ -273,7 +281,7 @@ class _ContactRow extends StatelessWidget {
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline),
               iconSize: 22.r,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ],
         ),
@@ -289,7 +297,7 @@ Future<Contact?> showContactForm(BuildContext context, {Contact? existing}) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -379,7 +387,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
               style: TextStyle(
                 fontSize: AppText.subtitle.sp,
                 fontWeight: FontWeight.w700,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             AppGap(AppSpacing.lg),

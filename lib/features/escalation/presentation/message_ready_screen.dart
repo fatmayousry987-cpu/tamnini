@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -54,14 +54,14 @@ class MessageReadyScreen extends StatelessWidget {
               width: 132.w,
               height: 132.w,
               decoration: BoxDecoration(
-                color: AppColors.surfaceTint,
+                color: context.colors.surfaceTint,
                 shape: BoxShape.circle,
               ),
               child: Center(
                 child: Icon(
                   Icons.mark_email_read_outlined,
                   size: 56.r,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
               ),
             ),
@@ -73,7 +73,7 @@ class MessageReadyScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: AppText.title.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
           AppGap(AppSpacing.sm),
@@ -82,7 +82,7 @@ class MessageReadyScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               height: 1.6,
             ),
           ),
@@ -96,7 +96,7 @@ class MessageReadyScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppText.subtitle.sp,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 AppGap(AppSpacing.xs),
@@ -106,7 +106,7 @@ class MessageReadyScreen extends StatelessWidget {
                   textAlign: TextAlign.start,
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
                 AppGap(AppSpacing.md),
@@ -116,7 +116,7 @@ class MessageReadyScreen extends StatelessWidget {
                   message,
                   style: TextStyle(
                     fontSize: AppText.body.sp,
-                    color: AppColors.text,
+                    color: context.colors.text,
                     height: 1.7,
                   ),
                 ),

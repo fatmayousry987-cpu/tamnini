@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -35,7 +35,7 @@ class NamePage extends StatelessWidget {
           style: TextStyle(
             fontSize: AppText.title.sp,
             fontWeight: FontWeight.w900,
-            color: AppColors.primary,
+            color: context.colors.primary,
           ),
         ),
         AppGap(AppSpacing.sm),
@@ -44,7 +44,7 @@ class NamePage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.body.sp,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
         ),
         AppGap(AppSpacing.xl),
@@ -62,25 +62,25 @@ class NamePage extends StatelessWidget {
             style: TextStyle(
               fontSize: AppText.subtitle.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
             decoration: InputDecoration(
               labelText: 'الاسم',
               labelStyle: TextStyle(
                 fontSize: AppText.caption.sp,
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
               ),
               hintText: 'اكتبي اسمك هنا',
               hintStyle: TextStyle(
                 fontSize: AppText.subtitle.sp,
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
               ),
               errorText: showError ? 'اكتبي اسمك الأول' : null,
-              enabledBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.primary),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: context.colors.primary),
               ),
-              focusedBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: AppColors.primary, width: 2),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: context.colors.primary, width: 2),
               ),
             ),
           ),
@@ -91,7 +91,7 @@ class NamePage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.caption.sp,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
             height: 1.6,
           ),
         ),

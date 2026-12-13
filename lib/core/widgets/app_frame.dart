@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Keeps the app phone-sized in the middle of the window.
 ///
@@ -46,7 +46,7 @@ class AppFrame extends StatelessWidget {
     );
 
     return ColoredBox(
-      color: AppColors.background,
+      color: context.colors.background,
       child: Center(
         child: SizedBox(
           key: contentKey,

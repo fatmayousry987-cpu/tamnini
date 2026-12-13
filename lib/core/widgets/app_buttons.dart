@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 
 /// The main pill button of the design.
@@ -33,7 +33,7 @@ class AppPrimaryButton extends StatelessWidget {
         style: TextStyle(
           fontSize: AppText.button.sp,
           fontWeight: FontWeight.w600,
-          color: AppColors.onPrimary,
+          color: context.colors.onPrimary,
         ),
       ),
     );
@@ -67,7 +67,7 @@ class AppSecondaryButton extends StatelessWidget {
         style: TextStyle(
           fontSize: AppText.button.sp,
           fontWeight: FontWeight.w600,
-          color: AppColors.primary,
+          color: context.colors.primary,
         ),
       ),
     );
@@ -102,8 +102,8 @@ class AppTintedButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.surfaceTint,
-          foregroundColor: AppColors.primaryDark,
+          backgroundColor: context.colors.surfaceTint,
+          foregroundColor: context.colors.primaryDark,
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w),
           shape: const StadiumBorder(),
         ),
@@ -112,7 +112,7 @@ class AppTintedButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20.r, color: AppColors.primaryDark),
+              Icon(icon, size: 20.r, color: context.colors.primaryDark),
               SizedBox(width: AppSpacing.sm.w),
             ],
             Flexible(
@@ -124,7 +124,7 @@ class AppTintedButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppText.button.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primaryDark,
+                  color: context.colors.primaryDark,
                 ),
               ),
             ),
@@ -137,7 +137,12 @@ class AppTintedButton extends StatelessWidget {
 
 /// The small pink pill of the design, used for hints and labels.
 class AppPill extends StatelessWidget {
-  const AppPill({super.key, required this.label, this.icon, this.centered = true});
+  const AppPill({
+    super.key,
+    required this.label,
+    this.icon,
+    this.centered = true,
+  });
 
   final String label;
   final IconData? icon;
@@ -151,7 +156,7 @@ class AppPill extends StatelessWidget {
         vertical: AppSpacing.sm.h,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceTint,
+        color: context.colors.surfaceTint,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill.r),
       ),
       child: Row(
@@ -159,7 +164,7 @@ class AppPill extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16.r, color: AppColors.primary),
+            Icon(icon, size: 16.r, color: context.colors.primary),
             SizedBox(width: AppSpacing.xs.w),
           ],
           Flexible(
@@ -169,7 +174,7 @@ class AppPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: AppText.caption.sp,
                 fontWeight: FontWeight.w600,
-                color: AppColors.primaryDark,
+                color: context.colors.primaryDark,
               ),
             ),
           ),
@@ -191,9 +196,9 @@ class AppCard extends StatelessWidget {
     return Container(
       padding: padding ?? EdgeInsets.all(AppSpacing.lg.w),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
-        border: Border.all(color: AppColors.outline),
+        border: Border.all(color: context.colors.outline),
       ),
       child: child,
     );

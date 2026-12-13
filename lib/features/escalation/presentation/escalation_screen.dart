@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -224,21 +224,21 @@ class _EscalationScreenState extends State<EscalationScreen> {
               width: 172.w,
               height: 172.w,
               decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.15),
+                color: context.colors.success.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Center(
                 child: Container(
                   width: 118.w,
                   height: 118.w,
-                  decoration: const BoxDecoration(
-                    color: AppColors.success,
+                  decoration: BoxDecoration(
+                    color: context.colors.success,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.check,
                     size: 56.r,
-                    color: AppColors.onPrimary,
+                    color: context.colors.onPrimary,
                   ),
                 ),
               ),
@@ -251,7 +251,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
             style: TextStyle(
               fontSize: AppText.title.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
           AppGap(AppSpacing.sm),
@@ -260,7 +260,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
           AppGap(AppSpacing.xs),
@@ -273,7 +273,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
               ),
@@ -301,7 +301,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
                   _message,
                   style: TextStyle(
                     fontSize: AppText.body.sp,
-                    color: AppColors.text,
+                    color: context.colors.text,
                     height: 1.7,
                   ),
                 ),
@@ -313,7 +313,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
                     'مفيش جهات اتصال محفوظة',
                     style: TextStyle(
                       fontSize: AppText.body.sp,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   )
                 else
@@ -376,11 +376,11 @@ class _ContactRow extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 16.r,
-              backgroundColor: AppColors.surfaceTint,
+              backgroundColor: context.colors.surfaceTint,
               child: Icon(
                 Icons.person_outline,
                 size: 18.r,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
             SizedBox(width: AppSpacing.sm.w),
@@ -392,7 +392,7 @@ class _ContactRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppText.body.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.text,
+                  color: context.colors.text,
                 ),
               ),
             ),

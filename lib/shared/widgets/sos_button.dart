@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 
 /// The red SOS circle with a hold ring around it.
 ///
@@ -49,8 +49,8 @@ class SosButton extends StatelessWidget {
                   child: CircularProgressIndicator(
                     value: hold.value,
                     strokeWidth: 6.r,
-                    color: AppColors.primary,
-                    backgroundColor: AppColors.surfaceTint,
+                    color: context.colors.primary,
+                    backgroundColor: context.colors.surfaceTint,
                   ),
                 );
               },
@@ -72,10 +72,7 @@ class SosButton extends StatelessWidget {
                   ),
                   Text(
                     'استغاثة',
-                    style: TextStyle(
-                      color: colors.onError,
-                      fontSize: 11.sp,
-                    ),
+                    style: TextStyle(color: colors.onError, fontSize: 11.sp),
                   ),
                 ],
               ),

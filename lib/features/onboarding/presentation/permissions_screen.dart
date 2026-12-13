@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -135,14 +135,14 @@ class _PermissionsScreenState extends State<PermissionsScreen>
               width: 148.r,
               height: 148.r,
               decoration: BoxDecoration(
-                color: AppColors.surfaceTint,
+                color: context.colors.surfaceTint,
                 shape: BoxShape.circle,
               ),
               child: Center(
                 child: Icon(
                   Icons.location_on_outlined,
                   size: 52.r,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
               ),
             ),
@@ -154,7 +154,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
             style: TextStyle(
               fontSize: AppText.title.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.text,
+              color: context.colors.text,
               height: 1.3,
             ),
           ),
@@ -164,7 +164,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               height: 1.6,
             ),
           ),
@@ -203,7 +203,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
         ],
@@ -247,7 +247,7 @@ class _PermissionCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppText.subtitle.sp,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
               ),
@@ -259,8 +259,8 @@ class _PermissionCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: on
-                      ? AppColors.success.withValues(alpha: 0.15)
-                      : AppColors.surfaceTint,
+                      ? context.colors.success.withValues(alpha: 0.15)
+                      : context.colors.surfaceTint,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill.r),
                 ),
                 child: Text(
@@ -268,7 +268,9 @@ class _PermissionCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
                     fontWeight: FontWeight.w700,
-                    color: on ? AppColors.success : AppColors.primaryDark,
+                    color: on
+                        ? context.colors.success
+                        : context.colors.primaryDark,
                   ),
                 ),
               ),
@@ -279,7 +281,7 @@ class _PermissionCard extends StatelessWidget {
             body,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               height: 1.6,
             ),
           ),

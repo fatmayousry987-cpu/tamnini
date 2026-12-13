@@ -226,7 +226,7 @@ class _FakeCallScreenState extends State<FakeCallScreen>
         style: TextStyle(
           fontSize: AppText.title.sp,
           fontWeight: FontWeight.w600,
-          color: AppColors.onPrimary,
+          color: AppColors.callOn,
         ),
       ),
     ];
@@ -247,7 +247,7 @@ class _ScreenLabel extends StatelessWidget {
       style: TextStyle(
         fontSize: AppText.button.sp,
         fontWeight: FontWeight.w600,
-        color: AppColors.onPrimary.withValues(alpha: 0.9),
+        color: AppColors.callOn.withValues(alpha: 0.9),
       ),
     );
   }
@@ -279,7 +279,7 @@ class _Avatar extends StatelessWidget {
           style: TextStyle(
             fontSize: 58.sp,
             fontWeight: FontWeight.w700,
-            color: AppColors.onPrimary,
+            color: AppColors.callOn,
           ),
         ),
       ),
@@ -304,7 +304,7 @@ class _CallerName extends StatelessWidget {
         style: TextStyle(
           fontSize: 30.sp,
           fontWeight: FontWeight.w700,
-          color: AppColors.onPrimary,
+          color: AppColors.callOn,
         ),
       ),
     );
@@ -325,7 +325,7 @@ class _CallTypeLabel extends StatelessWidget {
       style: TextStyle(
         fontSize: AppText.subtitle.sp,
         fontWeight: FontWeight.w400,
-        color: AppColors.onPrimary.withValues(alpha: 0.85),
+        color: AppColors.callOn.withValues(alpha: 0.85),
       ),
     );
   }
@@ -362,7 +362,7 @@ class _CallAction extends StatelessWidget {
             child: SizedBox(
               width: size,
               height: size,
-              child: Icon(icon, size: 34.r, color: AppColors.onPrimary),
+              child: Icon(icon, size: 34.r, color: AppColors.callOn),
             ),
           ),
         ),
@@ -373,7 +373,7 @@ class _CallAction extends StatelessWidget {
           style: TextStyle(
             fontSize: AppText.button.sp,
             fontWeight: FontWeight.w600,
-            color: AppColors.onPrimary,
+            color: AppColors.callOn,
           ),
         ),
       ],

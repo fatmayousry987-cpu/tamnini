@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 
 /// A circle with an arc that follows [progress].
 ///
@@ -33,11 +33,18 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return SizedBox(
       width: size.w,
       height: size.w,
       child: CustomPaint(
-        painter: ProgressRingPainter(progress: progress, stroke: stroke.r),
+        painter: ProgressRingPainter(
+          progress: progress,
+          stroke: stroke.r,
+          trackColor: colors.surfaceTint,
+          arcColor: colors.primary,
+        ),
         child: Center(child: child),
       ),
     );
@@ -46,10 +53,21 @@ class ProgressRing extends StatelessWidget {
 
 /// Track and arc of the [ProgressRing].
 class ProgressRingPainter extends CustomPainter {
-  const ProgressRingPainter({required this.progress, required this.stroke});
+  const ProgressRingPainter({
+    required this.progress,
+    required this.stroke,
+    required this.trackColor,
+    required this.arcColor,
+  });
 
   final double progress;
   final double stroke;
+
+  /// The full circle behind the arc.
+  final Color trackColor;
+
+  /// The arc that follows the progress.
+  final Color arcColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -59,7 +77,7 @@ class ProgressRingPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = AppColors.surfaceTint;
+      ..color = trackColor;
     canvas.drawCircle(center, radius, track);
 
     if (progress <= 0) return;
@@ -68,7 +86,7 @@ class ProgressRingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.primary;
+      ..color = arcColor;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,
@@ -80,6 +98,9 @@ class ProgressRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(ProgressRingPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.stroke != stroke;
+    return oldDelegate.progress != progress ||
+        oldDelegate.stroke != stroke ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.arcColor != arcColor;
   }
 }

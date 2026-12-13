@@ -64,23 +64,37 @@ class _TamanniAppState extends State<TamanniApp> with WidgetsBindingObserver {
     }
   }
 
+  /// The stored choice, as Material app mode.
+  ThemeMode get _themeMode => switch (widget.settingsStore.themeMode) {
+    SettingsStore.themeDark => ThemeMode.dark,
+    SettingsStore.themeSystem => ThemeMode.system,
+    _ => ThemeMode.light,
+  };
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      // The frame caps the width, sets ScreenUtil to the capped box,
-      // clamps the text scale, and sets RTL for the whole app.
-      builder: (context, child) =>
-          AppFrame(child: child ?? const SizedBox.shrink()),
-      theme: buildAppTheme(),
-      routerConfig: _router,
+    // The settings store tells the app when the look changes, so the new
+    // theme shows with no restart.
+    return ListenableBuilder(
+      listenable: widget.settingsStore,
+      builder: (context, _) => MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        // The frame caps the width, sets ScreenUtil to the capped box,
+        // clamps the text scale, and sets RTL for the whole app.
+        builder: (context, child) =>
+            AppFrame(child: child ?? const SizedBox.shrink()),
+        theme: buildAppTheme(),
+        darkTheme: buildAppTheme(brightness: Brightness.dark),
+        themeMode: _themeMode,
+        routerConfig: _router,
+      ),
     );
   }
 }

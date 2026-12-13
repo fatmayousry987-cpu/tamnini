@@ -21,6 +21,18 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 | `09_Offline_SMS_fallback.png`   | من غير نت       | overlay on /trip | When connectivity drops during a trip. Not a separate route                       |
 | `01_Fake_call.png`              | مكالمة واردة    | /fake-call       | "مكالمة وهمية" button on /trip, or a full-screen notification                     |
 
+## Theme
+
+- Two themes: فاتح (the design look) and داكن. Both come from `AppPalette` in
+  `lib/core/theme/app_palette.dart`, and every screen reads its colors with
+  `context.colors`. The light theme is unchanged.
+- The moon and sun button on `/` (physical top-right corner, away from the gear)
+  switches between the light and the dark look at once.
+- The setting is stored with `SettingsStore.setThemeMode`: `light` (the default),
+  `dark`, or `system` for the phone's own look. The app listens to the store, so
+  a change shows with no restart.
+- `/fake-call` keeps its purple gradient in both themes.
+
 ## Redirect rules
 
 - Onboarding not finished, and the trip is idle or confirmed: go to /onboarding.
@@ -133,6 +145,9 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
   - Row "الصوت والاهتزاز", subtitle "رنّة وهزّة المكالمة", one toggle, on by
     default. It controls the ringtone and the vibration together. Saved with
     `SettingsStore.setFakeCallSound`.
+- Card "المظهر": three choices in one row, "فاتح", "داكن", and "زي الموبايل".
+  The current one is filled with the main rose. Saved with
+  `SettingsStore.setThemeMode`, and the app changes at once.
 - Footer: "التغييرات بتتحفظ أول بأول".
 - No automatic sending option, and no fake-call option that sends anything.
 - The screen keeps its route while the trip is idle or confirmed.

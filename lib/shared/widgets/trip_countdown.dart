@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../utils/arabic_digits.dart';
 import 'progress_ring.dart';
@@ -41,7 +41,7 @@ class TripCountdown extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppText.countdown.sp,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.text,
+                  color: context.colors.text,
                 ),
               ),
             ),
@@ -49,7 +49,7 @@ class TripCountdown extends StatelessWidget {
               'دقيقة',
               style: TextStyle(
                 fontSize: AppText.caption.sp,
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
               ),
             ),
           ],

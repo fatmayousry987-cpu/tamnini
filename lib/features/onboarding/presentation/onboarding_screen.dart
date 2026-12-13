@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -136,8 +136,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     margin: EdgeInsets.symmetric(horizontal: 3.w),
                     decoration: BoxDecoration(
                       color: index == _page
-                          ? AppColors.primary
-                          : AppColors.outline,
+                          ? context.colors.primary
+                          : context.colors.outline,
                       borderRadius: BorderRadius.circular(4.r),
                     ),
                   ),
@@ -172,7 +172,11 @@ class _WelcomePage extends StatelessWidget {
     return ResponsivePage(
       centerVertically: true,
       children: [
-        Icon(Icons.wb_sunny_outlined, size: 34.r, color: AppColors.secondary),
+        Icon(
+          Icons.wb_sunny_outlined,
+          size: 34.r,
+          color: context.colors.secondary,
+        ),
         AppGap(AppSpacing.md),
         Text(
           'طمّنيني',
@@ -180,7 +184,7 @@ class _WelcomePage extends StatelessWidget {
           style: TextStyle(
             fontSize: 42.sp,
             fontWeight: FontWeight.w900,
-            color: AppColors.primary,
+            color: context.colors.primary,
             height: 1.1,
           ),
         ),
@@ -189,7 +193,7 @@ class _WelcomePage extends StatelessWidget {
             width: 96.w,
             height: 3.h,
             decoration: BoxDecoration(
-              color: AppColors.secondary,
+              color: context.colors.secondary,
               borderRadius: BorderRadius.circular(2.r),
             ),
           ),
@@ -200,7 +204,7 @@ class _WelcomePage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.body.sp,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
         ),
         AppGap(AppSpacing.xxl),
@@ -209,21 +213,21 @@ class _WelcomePage extends StatelessWidget {
             width: 148.r,
             height: 148.r,
             decoration: BoxDecoration(
-              color: AppColors.surfaceTint,
+              color: context.colors.surfaceTint,
               shape: BoxShape.circle,
             ),
             child: Center(
               child: Container(
                 width: 100.r,
                 height: 100.r,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
+                decoration: BoxDecoration(
+                  color: context.colors.primary,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.shield_outlined,
                   size: 48.r,
-                  color: AppColors.onPrimary,
+                  color: context.colors.onPrimary,
                 ),
               ),
             ),
@@ -235,7 +239,7 @@ class _WelcomePage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.body.sp,
-            color: AppColors.text,
+            color: context.colors.text,
             height: 1.6,
           ),
         ),
@@ -259,7 +263,7 @@ class _HowItWorksPage extends StatelessWidget {
           style: TextStyle(
             fontSize: AppText.title.sp,
             fontWeight: FontWeight.w900,
-            color: AppColors.text,
+            color: context.colors.text,
           ),
         ),
         AppGap(AppSpacing.xl),
@@ -287,7 +291,7 @@ class _HowItWorksPage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.caption.sp,
-            color: AppColors.primary,
+            color: context.colors.primary,
             height: 1.7,
           ),
         ),
@@ -316,8 +320,8 @@ class _StepCard extends StatelessWidget {
           Container(
             width: 40.r,
             height: 40.r,
-            decoration: const BoxDecoration(
-              color: AppColors.surfaceTint,
+            decoration: BoxDecoration(
+              color: context.colors.surfaceTint,
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -326,7 +330,7 @@ class _StepCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppText.subtitle.sp,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
               ),
             ),
@@ -341,14 +345,14 @@ class _StepCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppText.subtitle.sp,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 Text(
                   body,
                   style: TextStyle(
                     fontSize: AppText.body.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                     height: 1.6,
                   ),
                 ),

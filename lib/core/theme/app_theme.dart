@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
+import 'app_palette.dart';
 
 /// Design sizes at the 390x844 design frame. See [AppFrame.designSize].
 abstract final class AppText {
@@ -15,98 +15,109 @@ abstract final class AppText {
 }
 
 /// The app theme. Cairo only, no Material default purple or blue.
-ThemeData buildAppTheme() {
-  final scheme = const ColorScheme.light(
-    primary: AppColors.primary,
-    onPrimary: AppColors.onPrimary,
-    primaryContainer: AppColors.surfaceTint,
-    onPrimaryContainer: AppColors.primaryDark,
-    secondary: AppColors.secondary,
-    onSecondary: AppColors.onPrimary,
-    error: AppColors.error,
-    onError: AppColors.onPrimary,
-    surface: AppColors.surface,
-    onSurface: AppColors.text,
-    outline: AppColors.outline,
+///
+/// The light theme is the design look. The dark theme uses the same layout
+/// with the dark palette. Both carry the palette in `theme.extension`, so a
+/// screen reads its colors with `context.colors`.
+ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
+  final palette = brightness == Brightness.dark
+      ? AppPalette.dark
+      : AppPalette.light;
+
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: palette.primary,
+    onPrimary: palette.onPrimary,
+    primaryContainer: palette.surfaceTint,
+    onPrimaryContainer: palette.primaryDark,
+    secondary: palette.secondary,
+    onSecondary: palette.onPrimary,
+    error: palette.error,
+    onError: palette.onPrimary,
+    surface: palette.surface,
+    onSurface: palette.text,
+    outline: palette.outline,
   );
 
-  const textTheme = TextTheme(
+  final textTheme = TextTheme(
     displayLarge: TextStyle(
       fontFamily: 'Cairo',
       fontSize: AppText.countdown,
       fontWeight: FontWeight.w700,
-      color: AppColors.text,
+      color: palette.text,
     ),
     headlineMedium: TextStyle(
       fontFamily: 'Cairo',
       fontSize: AppText.title,
       fontWeight: FontWeight.w700,
-      color: AppColors.primary,
+      color: palette.primary,
     ),
     titleMedium: TextStyle(
       fontFamily: 'Cairo',
       fontSize: AppText.subtitle,
       fontWeight: FontWeight.w700,
-      color: AppColors.text,
+      color: palette.text,
     ),
     bodyMedium: TextStyle(
       fontFamily: 'Cairo',
       fontSize: AppText.body,
       fontWeight: FontWeight.w400,
-      color: AppColors.text,
+      color: palette.text,
     ),
     bodySmall: TextStyle(
       fontFamily: 'Cairo',
       fontSize: AppText.caption,
       fontWeight: FontWeight.w400,
-      color: AppColors.textMuted,
+      color: palette.textMuted,
     ),
     labelLarge: TextStyle(
       fontFamily: 'Cairo',
       fontSize: AppText.button,
       fontWeight: FontWeight.w600,
-      color: AppColors.onPrimary,
+      color: palette.onPrimary,
     ),
   );
 
   return ThemeData(
     useMaterial3: true,
+    brightness: brightness,
     fontFamily: 'Cairo',
     colorScheme: scheme,
-    scaffoldBackgroundColor: AppColors.background,
-    canvasColor: AppColors.background,
+    scaffoldBackgroundColor: palette.background,
+    canvasColor: palette.background,
     textTheme: textTheme,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.background,
-      surfaceTintColor: AppColors.background,
+    extensions: [palette],
+    appBarTheme: AppBarTheme(
+      backgroundColor: palette.background,
+      surfaceTintColor: palette.background,
       elevation: 0,
       centerTitle: true,
-      foregroundColor: AppColors.text,
+      foregroundColor: palette.text,
       titleTextStyle: TextStyle(
         fontFamily: 'Cairo',
         fontSize: AppText.subtitle,
         fontWeight: FontWeight.w600,
-        color: AppColors.text,
+        color: palette.text,
       ),
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.outline, thickness: 1),
-    cardTheme: const CardThemeData(
-      color: AppColors.surface,
-      surfaceTintColor: AppColors.surface,
+    dividerTheme: DividerThemeData(color: palette.outline, thickness: 1),
+    cardTheme: CardThemeData(
+      color: palette.surface,
+      surfaceTintColor: palette.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        disabledBackgroundColor: AppColors.outline,
-        disabledForegroundColor: AppColors.textMuted,
+        backgroundColor: palette.primary,
+        foregroundColor: palette.onPrimary,
+        disabledBackgroundColor: palette.outline,
+        disabledForegroundColor: palette.textMuted,
         minimumSize: const Size(64, 48),
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           fontFamily: 'Cairo',
           fontSize: AppText.button,
           fontWeight: FontWeight.w600,
@@ -116,11 +127,11 @@ ThemeData buildAppTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primary,
-        backgroundColor: AppColors.surface,
-        side: const BorderSide(color: AppColors.primary),
+        foregroundColor: palette.primary,
+        backgroundColor: palette.surface,
+        side: BorderSide(color: palette.primary),
         minimumSize: const Size(64, 48),
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           fontFamily: 'Cairo',
           fontSize: AppText.button,
           fontWeight: FontWeight.w600,
@@ -130,30 +141,35 @@ ThemeData buildAppTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.primary,
+        foregroundColor: palette.primary,
         minimumSize: const Size(48, 48),
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           fontFamily: 'Cairo',
           fontSize: AppText.body,
           fontWeight: FontWeight.w600,
         ),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: AppColors.text,
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: palette.text,
       contentTextStyle: TextStyle(
         fontFamily: 'Cairo',
         fontSize: AppText.body,
-        color: AppColors.surface,
+        color: palette.surface,
       ),
       behavior: SnackBarBehavior.floating,
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: AppColors.surface,
-      surfaceTintColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
+    dialogTheme: DialogThemeData(
+      backgroundColor: palette.surface,
+      surfaceTintColor: palette.surface,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.surface,
+      modalBackgroundColor: palette.surface,
+      surfaceTintColor: palette.surface,
     ),
   );
 }

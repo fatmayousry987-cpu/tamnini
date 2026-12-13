@@ -87,6 +87,42 @@ void main() {
     expect(settings.fakeCallName, SettingsStore.defaultFakeCallName);
   });
 
+  test('settings: the look is light until she changes it', () async {
+    expect(settings.themeMode, SettingsStore.themeLight);
+
+    await HiveBoxes.settingsBox.put(SettingsStore.themeModeKey, 'nonsense');
+
+    expect(settings.themeMode, SettingsStore.themeLight);
+  });
+
+  test('settings: the look is remembered', () async {
+    var told = 0;
+    settings.addListener(() => told++);
+
+    await settings.setThemeMode(SettingsStore.themeDark);
+
+    expect(settings.themeMode, SettingsStore.themeDark);
+    expect(
+      SettingsStore(HiveBoxes.settingsBox).themeMode,
+      SettingsStore.themeDark,
+    );
+    // The app listens to the store, so the theme changes at once.
+    expect(told, 1);
+
+    await settings.setThemeMode(SettingsStore.themeSystem);
+
+    expect(
+      SettingsStore(HiveBoxes.settingsBox).themeMode,
+      SettingsStore.themeSystem,
+    );
+  });
+
+  test('settings: an unknown look falls back to light', () async {
+    await settings.setThemeMode('purple');
+
+    expect(settings.themeMode, SettingsStore.themeLight);
+  });
+
   test('settings: the fake call sound is remembered', () async {
     await settings.setFakeCallSound(false);
 

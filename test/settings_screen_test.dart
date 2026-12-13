@@ -213,10 +213,33 @@ void main() {
     await pumpAfterWrite(tester);
 
     expect(find.text('أحمد'), findsOneWidget);
-    expect(
-      find.byKey(SettingsScreen.fakeCallNameFieldKey),
-      findsNothing,
-    );
+    expect(find.byKey(SettingsScreen.fakeCallNameFieldKey), findsNothing);
+  });
+
+  testWidgets('settings: the three looks are offered', (tester) async {
+    await pumpScreen(tester, const Size(320, 568));
+
+    expect(find.text('المظهر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    for (final key in [
+      SettingsScreen.themeLightKey,
+      SettingsScreen.themeDarkKey,
+      SettingsScreen.themeSystemKey,
+    ]) {
+      await tester.ensureVisible(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(find.byKey(key), findsOneWidget, reason: 'choice $key');
+      expect(tester.takeException(), isNull, reason: 'choice $key');
+    }
+
+    expect(find.text('فاتح'), findsOneWidget);
+    expect(find.text('داكن'), findsOneWidget);
+    expect(find.text('زي الموبايل'), findsOneWidget);
+
+    await tester.tap(find.byKey(SettingsScreen.themeDarkKey));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('settings: she turns the fake call sound off', (tester) async {

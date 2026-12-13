@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/responsive_page.dart';
 import '../utils/arabic_digits.dart';
@@ -23,16 +23,16 @@ class GraceBadge extends StatelessWidget {
       child: Container(
         width: 200.w,
         height: 200.w,
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceTint,
+        decoration: BoxDecoration(
+          color: context.colors.surfaceTint,
           shape: BoxShape.circle,
         ),
         child: Center(
           child: Container(
             width: 132.w,
             height: 132.w,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
+            decoration: BoxDecoration(
+              color: context.colors.primary,
               shape: BoxShape.circle,
             ),
             child: Column(
@@ -41,7 +41,7 @@ class GraceBadge extends StatelessWidget {
                 Icon(
                   Icons.verified_user_outlined,
                   size: 34.r,
-                  color: AppColors.onPrimary,
+                  color: context.colors.onPrimary,
                 ),
                 AppGap(AppSpacing.xs),
                 Padding(
@@ -54,7 +54,7 @@ class GraceBadge extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 26.sp,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.onPrimary,
+                        color: context.colors.onPrimary,
                       ),
                     ),
                   ),

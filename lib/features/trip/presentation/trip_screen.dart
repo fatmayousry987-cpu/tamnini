@@ -7,7 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/widgets/app_buttons.dart';
@@ -109,12 +109,14 @@ class _TripScreenState extends State<TripScreen>
                   'باقي على الوصول',
                   style: TextStyle(
                     fontSize: AppText.body.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
                 AppGap(AppSpacing.sm),
                 TripCountdown(
-                  remaining: endsAt == null ? null : _tripClock.remaining(endsAt),
+                  remaining: endsAt == null
+                      ? null
+                      : _tripClock.remaining(endsAt),
                   progress: _progress(state),
                 ),
                 AppGap(AppSpacing.lg),
@@ -131,7 +133,7 @@ class _TripScreenState extends State<TripScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
                 AppGap(AppSpacing.lg),

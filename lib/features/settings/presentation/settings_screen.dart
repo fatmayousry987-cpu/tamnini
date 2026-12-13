@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -54,6 +54,9 @@ class SettingsScreen extends StatefulWidget {
   static const Key fakeCallSoundKey = ValueKey<String>(
     'settings-fake-call-sound',
   );
+  static const Key themeLightKey = ValueKey<String>('settings-theme-light');
+  static const Key themeDarkKey = ValueKey<String>('settings-theme-dark');
+  static const Key themeSystemKey = ValueKey<String>('settings-theme-system');
 
   /// The delete button of one contact.
   static Key deleteKey(String id) => ValueKey<String>('settings-delete-$id');
@@ -71,6 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late List<Contact> _contacts;
   late String _fakeCallName;
   late bool _fakeCallSound;
+  late String _themeMode;
 
   @override
   void initState() {
@@ -79,6 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _contacts = widget.contactsStore.loadAll();
     _fakeCallName = widget.settingsStore.fakeCallName;
     _fakeCallSound = widget.settingsStore.fakeCallSound;
+    _themeMode = widget.settingsStore.themeMode;
   }
 
   void _tell(String text) {
@@ -105,6 +110,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _setFakeCallSound(bool value) async {
     setState(() => _fakeCallSound = value);
     if (widget.persist) unawaited(widget.settingsStore.setFakeCallSound(value));
+  }
+
+  /// Saves the look. The app listens to the store, so the theme changes now.
+  Future<void> _setThemeMode(String mode) async {
+    setState(() => _themeMode = mode);
+    if (widget.persist) unawaited(widget.settingsStore.setThemeMode(mode));
   }
 
   Future<void> _addContact() async {
@@ -173,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
           AppGap(AppSpacing.lg),
@@ -198,14 +209,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             style: TextStyle(
                               fontSize: AppText.subtitle.sp,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.text,
+                              color: context.colors.text,
                             ),
                           ),
                           Text(
                             'بيظهر في الرسالة اللي بتوصل لأهلك',
                             style: TextStyle(
                               fontSize: AppText.caption.sp,
-                              color: AppColors.textMuted,
+                              color: context.colors.textMuted,
                             ),
                           ),
                         ],
@@ -231,7 +242,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         style: TextStyle(
                           fontSize: AppText.subtitle.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.text,
+                          color: context.colors.text,
                         ),
                       ),
                     ),
@@ -240,7 +251,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       '${arabicDigits(ContactsStore.maxContacts.toString())}',
                       style: TextStyle(
                         fontSize: AppText.caption.sp,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                   ],
@@ -250,7 +261,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'اضغطي على جهة عشان تعدليها.',
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
                 for (final contact in _contacts) ...[
@@ -280,7 +291,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(
                     fontSize: AppText.subtitle.sp,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 AppGap(AppSpacing.xs),
@@ -289,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'انتي اللي بتدوسي إرسال بنفسك.',
                   style: TextStyle(
                     fontSize: AppText.body.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                     height: 1.6,
                   ),
                 ),
@@ -320,14 +331,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 style: TextStyle(
                                   fontSize: AppText.subtitle.sp,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.text,
+                                  color: context.colors.text,
                                 ),
                               ),
                               Text(
                                 'اللي هتظهر على الشاشة',
                                 style: TextStyle(
                                   fontSize: AppText.caption.sp,
-                                  color: AppColors.textMuted,
+                                  color: context.colors.textMuted,
                                 ),
                               ),
                             ],
@@ -353,14 +364,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               style: TextStyle(
                                 fontSize: AppText.subtitle.sp,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.text,
+                                color: context.colors.text,
                               ),
                             ),
                             Text(
                               'رنّة وهزّة المكالمة',
                               style: TextStyle(
                                 fontSize: AppText.caption.sp,
-                                color: AppColors.textMuted,
+                                color: context.colors.textMuted,
                               ),
                             ),
                           ],
@@ -370,7 +381,71 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         key: SettingsScreen.fakeCallSoundKey,
                         value: _fakeCallSound,
                         onChanged: _setFakeCallSound,
-                        activeThumbColor: AppColors.primary,
+                        activeThumbColor: context.colors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppGap(AppSpacing.md),
+          AppCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg.w,
+              vertical: AppSpacing.md.h,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'المظهر',
+                  style: TextStyle(
+                    fontSize: AppText.subtitle.sp,
+                    fontWeight: FontWeight.w700,
+                    color: context.colors.text,
+                  ),
+                ),
+                Text(
+                  'فاتح ولا داكن ولا زي الموبايل',
+                  style: TextStyle(
+                    fontSize: AppText.caption.sp,
+                    color: context.colors.textMuted,
+                  ),
+                ),
+                AppGap(AppSpacing.md),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _ThemeChoice(
+                          key: SettingsScreen.themeLightKey,
+                          label: 'فاتح',
+                          selected: _themeMode == SettingsStore.themeLight,
+                          onPressed: () =>
+                              _setThemeMode(SettingsStore.themeLight),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.xs.w),
+                      Expanded(
+                        child: _ThemeChoice(
+                          key: SettingsScreen.themeDarkKey,
+                          label: 'داكن',
+                          selected: _themeMode == SettingsStore.themeDark,
+                          onPressed: () =>
+                              _setThemeMode(SettingsStore.themeDark),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.xs.w),
+                      Expanded(
+                        child: _ThemeChoice(
+                          key: SettingsScreen.themeSystemKey,
+                          label: 'زي الموبايل',
+                          selected: _themeMode == SettingsStore.themeSystem,
+                          onPressed: () =>
+                              _setThemeMode(SettingsStore.themeSystem),
+                        ),
                       ),
                     ],
                   ),
@@ -384,10 +459,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One of the three looks: it shows as chosen when it is the current one.
+class _ThemeChoice extends StatelessWidget {
+  const _ThemeChoice({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final foreground = selected ? colors.onPrimary : colors.primaryDark;
+
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: selected ? colors.primary : colors.surfaceTint,
+        foregroundColor: foreground,
+        minimumSize: Size(0, 44.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs.w,
+          vertical: AppSpacing.sm.h,
+        ),
+        shape: const StadiumBorder(),
+      ),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        style: TextStyle(
+          fontSize: AppText.body.sp,
+          fontWeight: FontWeight.w700,
+          color: foreground,
+        ),
       ),
     );
   }
@@ -417,13 +536,13 @@ class _ContactRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 18.r,
-            backgroundColor: AppColors.surfaceTint,
+            backgroundColor: context.colors.surfaceTint,
             child: Text(
               letter,
               style: TextStyle(
                 fontSize: AppText.body.sp,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
           ),
@@ -439,7 +558,7 @@ class _ContactRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppText.body.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 Text(
@@ -449,7 +568,7 @@ class _ContactRow extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
               ],
@@ -461,7 +580,7 @@ class _ContactRow extends StatelessWidget {
             onPressed: onDelete,
             icon: const Icon(Icons.delete_outline),
             iconSize: 22.r,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
         ],
       ),
@@ -476,7 +595,7 @@ Future<String?> showNameSheet(BuildContext context, {required String initial}) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -494,7 +613,7 @@ Future<String?> showFakeCallNameSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -567,7 +686,7 @@ class _FakeCallNameSheetState extends State<FakeCallNameSheet> {
               style: TextStyle(
                 fontSize: AppText.subtitle.sp,
                 fontWeight: FontWeight.w700,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             AppGap(AppSpacing.lg),
@@ -668,7 +787,7 @@ class _NameSheetState extends State<NameSheet> {
               style: TextStyle(
                 fontSize: AppText.subtitle.sp,
                 fontWeight: FontWeight.w700,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
             AppGap(AppSpacing.lg),

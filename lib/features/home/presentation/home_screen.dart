@@ -7,7 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/responsive_page.dart';
@@ -39,6 +39,9 @@ class HomeScreen extends StatefulWidget {
 
   /// The gear that opens the settings screen.
   static const Key settingsKey = ValueKey('home-settings');
+
+  /// The moon and sun button that changes the look.
+  static const Key themeToggleKey = ValueKey('home-theme-toggle');
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -96,6 +99,14 @@ class _HomeScreenState extends State<HomeScreen> {
     await widget.settingsStore.setDemoMode(value);
     if (!mounted) return;
     setState(() => _demoMode = value);
+  }
+
+  /// Switches between the light and the dark look at once.
+  Future<void> _toggleTheme() async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    await widget.settingsStore.setThemeMode(
+      isDark ? SettingsStore.themeLight : SettingsStore.themeDark,
+    );
   }
 
   Future<void> _setTripMinutes(int minutes) async {
@@ -171,24 +182,43 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isFull = _contacts.length >= ContactsStore.maxContacts;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: ResponsivePage(
         centerVertically: true,
         topPadding: AppSpacing.xxl.h,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: IconButton(
-              key: HomeScreen.settingsKey,
-              tooltip: 'الإعدادات',
-              onPressed: () => context.go('/settings'),
-              icon: const Icon(Icons.settings_outlined),
-              iconSize: 24.r,
-              color: AppColors.textMuted,
-            ),
+          // In RTL the first child sits at the physical right edge, so the
+          // look button is far from the gear and from the title.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                key: HomeScreen.themeToggleKey,
+                tooltip: isDark ? 'المظهر الفاتح' : 'المظهر الداكن',
+                onPressed: _toggleTheme,
+                icon: Icon(
+                  isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                ),
+                iconSize: 24.r,
+                color: context.colors.textMuted,
+              ),
+              IconButton(
+                key: HomeScreen.settingsKey,
+                tooltip: 'الإعدادات',
+                onPressed: () => context.go('/settings'),
+                icon: const Icon(Icons.settings_outlined),
+                iconSize: 24.r,
+                color: context.colors.textMuted,
+              ),
+            ],
           ),
-          Icon(Icons.wb_sunny_outlined, size: 30.r, color: AppColors.secondary),
+          Icon(
+            Icons.wb_sunny_outlined,
+            size: 30.r,
+            color: context.colors.secondary,
+          ),
           AppGap(AppSpacing.md),
           Text(
             'طمّنيني',
@@ -196,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               fontSize: 42.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.primary,
+              color: context.colors.primary,
               height: 1.1,
             ),
           ),
@@ -205,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 96.w,
               height: 3.h,
               decoration: BoxDecoration(
-                color: AppColors.secondary,
+                color: context.colors.secondary,
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),
@@ -216,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
           AppGap(AppSpacing.xl),
@@ -232,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                           fontSize: AppText.subtitle.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.text,
+                          color: context.colors.text,
                         ),
                       ),
                     ),
@@ -241,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         tooltip: 'ضيفي جهة اتصال',
                         onPressed: _addContact,
                         icon: const Icon(Icons.add_circle_outline),
-                        color: AppColors.primary,
+                        color: context.colors.primary,
                         iconSize: 24.r,
                       ),
                   ],
@@ -253,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'ضيفي جهة اتصال الأول',
                       style: TextStyle(
                         fontSize: AppText.body.sp,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                   ),
@@ -269,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'الحد الأقصى ٣ جهات',
                       style: TextStyle(
                         fontSize: AppText.caption.sp,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                   ),
@@ -283,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               fontSize: AppText.caption.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
           AppGap(AppSpacing.sm),
@@ -310,14 +340,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontSize: AppText.body.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.text,
+                      color: context.colors.text,
                     ),
                   ),
                 ),
                 Switch(
                   value: _demoMode,
                   onChanged: _setDemoMode,
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: context.colors.primary,
                 ),
               ],
             ),
@@ -334,7 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.caption.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               height: 1.6,
             ),
           ),
@@ -369,7 +399,7 @@ class _DurationPicker extends StatelessWidget {
           style: TextStyle(
             fontSize: AppText.body.sp,
             fontWeight: FontWeight.w600,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
         ),
       );
@@ -401,7 +431,7 @@ class _DurationPicker extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 40.sp,
                           fontWeight: FontWeight.w900,
-                          color: AppColors.text,
+                          color: context.colors.text,
                           height: 1.2,
                         ),
                       ),
@@ -420,7 +450,7 @@ class _DurationPicker extends StatelessWidget {
                 'دقيقة',
                 style: TextStyle(
                   fontSize: AppText.caption.sp,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ),
             ],
@@ -465,9 +495,9 @@ class _RoundButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       icon: Icon(icon, size: 22.r),
-      color: AppColors.primary,
+      color: context.colors.primary,
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.surfaceTint,
+        backgroundColor: context.colors.surfaceTint,
         minimumSize: Size(44.r, 44.r),
       ),
     );
@@ -491,8 +521,12 @@ class _ChoiceChip extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        backgroundColor: selected ? AppColors.primary : AppColors.surfaceTint,
-        foregroundColor: selected ? AppColors.onPrimary : AppColors.primaryDark,
+        backgroundColor: selected
+            ? context.colors.primary
+            : context.colors.surfaceTint,
+        foregroundColor: selected
+            ? context.colors.onPrimary
+            : context.colors.primaryDark,
         minimumSize: Size(48.w, 40.h),
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
         shape: const StadiumBorder(),
@@ -502,7 +536,9 @@ class _ChoiceChip extends StatelessWidget {
         style: TextStyle(
           fontSize: AppText.body.sp,
           fontWeight: FontWeight.w700,
-          color: selected ? AppColors.onPrimary : AppColors.primaryDark,
+          color: selected
+              ? context.colors.onPrimary
+              : context.colors.primaryDark,
         ),
       ),
     );
@@ -536,11 +572,11 @@ class _ContactRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 18.r,
-            backgroundColor: AppColors.surfaceTint,
+            backgroundColor: context.colors.surfaceTint,
             child: Icon(
               Icons.person_outline,
               size: 20.r,
-              color: AppColors.primary,
+              color: context.colors.primary,
             ),
           ),
           SizedBox(width: AppSpacing.md.w),
@@ -555,7 +591,7 @@ class _ContactRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppText.body.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.text,
+                    color: context.colors.text,
                   ),
                 ),
                 Text(
@@ -565,7 +601,7 @@ class _ContactRow extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
                     fontSize: AppText.caption.sp,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
               ],
@@ -576,11 +612,10 @@ class _ContactRow extends StatelessWidget {
             onPressed: onDelete,
             icon: const Icon(Icons.delete_outline),
             iconSize: 22.r,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
         ],
       ),
     );
   }
 }
-

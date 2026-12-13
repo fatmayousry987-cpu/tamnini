@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/widgets/app_buttons.dart';
@@ -71,9 +71,7 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
   @override
   Widget build(BuildContext context) {
     final state = widget.controller.state;
-    final graceEndsAt = state is TripArrivalPending
-        ? state.graceEndsAt
-        : null;
+    final graceEndsAt = state is TripArrivalPending ? state.graceEndsAt : null;
 
     return Scaffold(
       body: ResponsivePage(
@@ -85,7 +83,7 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
             style: TextStyle(
               fontSize: 30.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.primary,
+              color: context.colors.primary,
             ),
           ),
           AppGap(AppSpacing.xl),
@@ -101,7 +99,7 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
             style: TextStyle(
               fontSize: 24.sp,
               fontWeight: FontWeight.w900,
-              color: AppColors.text,
+              color: context.colors.text,
             ),
           ),
           AppGap(AppSpacing.sm),
@@ -110,7 +108,7 @@ class _ArrivalCheckScreenState extends State<ArrivalCheckScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
             ),
           ),
           AppGap(AppSpacing.xl),

@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
 import '../../../core/config/app_config.dart';
 
 /// Reads and writes the app settings.
-class SettingsStore {
+///
+/// It is a [ChangeNotifier] only for the theme: the app listens to it, so a
+/// new theme shows at once, with no restart.
+class SettingsStore extends ChangeNotifier {
   SettingsStore(this._box);
 
   static const String demoModeKey = 'demoMode';
@@ -12,6 +16,12 @@ class SettingsStore {
   static const String nameKey = 'name';
   static const String fakeCallNameKey = 'fakeCallName';
   static const String fakeCallSoundKey = 'fakeCallSound';
+  static const String themeModeKey = 'themeMode';
+
+  /// The three looks: light, dark, and the phone's own setting.
+  static const String themeLight = 'light';
+  static const String themeDark = 'dark';
+  static const String themeSystem = 'system';
 
   /// The caller name when she never changed it.
   static const String defaultFakeCallName = 'ماما';
@@ -79,6 +89,20 @@ class SettingsStore {
 
   Future<void> setFakeCallSound(bool value) async {
     await _box.put(fakeCallSoundKey, value);
+  }
+
+  /// The chosen look. Anything unknown falls back to the light theme.
+  String get themeMode {
+    final value = _box.get(themeModeKey);
+    if (value == themeDark || value == themeSystem) return value as String;
+    return themeLight;
+  }
+
+  /// Saves the look and tells the app, so it changes at once.
+  Future<void> setThemeMode(String mode) async {
+    final safe = mode == themeDark || mode == themeSystem ? mode : themeLight;
+    await _box.put(themeModeKey, safe);
+    notifyListeners();
   }
 
   /// True when onboarding was finished.
