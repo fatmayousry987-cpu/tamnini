@@ -8,18 +8,31 @@ abstract final class EscalationMessage {
   static const String mainText =
       'مشواري خلص ومأكدتش إني وصلت. اتصلي بيا، ولو ما رديتش شوفي موقعي.';
 
+  /// The full text when she pressed the SOS button instead.
+  static const String sosText =
+      'دوست زرار الاستغاثة وأنا محتاجة مساعدة دلوقتي. اتصلي بيا فوراً، ولو ما '
+      'رديتش شوفي موقعي.';
+
   /// The one-line text of the short SMS, after the name.
   static const String shortText = 'مأكدتش وصولي. اتصلي بيا.';
+
+  /// The one-line SOS text of the short SMS, after the name.
+  static const String sosShortText = 'محتاجة مساعدة دلوقتي. اتصلي بيا فوراً.';
 
   /// One SMS segment. The short message never grows past this.
   static const int maxShortLength = 70;
 
   /// The full message. The name and the maps link are added only when known.
-  static String build({String? name, double? lat, double? lng}) {
+  /// With [isSos] the text is the SOS text, not the arrival-timeout text.
+  static String build({
+    String? name,
+    double? lat,
+    double? lng,
+    bool isSos = false,
+  }) {
     final clean = name?.trim() ?? '';
-    final buffer = StringBuffer(
-      clean.isEmpty ? mainText : 'أنا $clean، $mainText',
-    );
+    final body = isSos ? sosText : mainText;
+    final buffer = StringBuffer(clean.isEmpty ? body : 'أنا $clean، $body');
 
     if (lat != null && lng != null) {
       buffer.write('\nhttps://maps.google.com/?q=$lat,$lng');
@@ -36,19 +49,30 @@ abstract final class EscalationMessage {
   /// The whole message must stay inside one SMS segment, so the name is kept
   /// only when it fits. The link always keeps five decimals, so the location
   /// stays exact.
-  static String buildShort({String? name, double? lat, double? lng}) {
+  static String buildShort({
+    String? name,
+    double? lat,
+    double? lng,
+    bool isSos = false,
+  }) {
     final clean = name?.trim() ?? '';
     final named = clean.isEmpty ? null : clean;
 
     if (named != null) {
-      final message = _shortBody(named, lat, lng);
+      final message = _shortBody(named, lat, lng, isSos: isSos);
       if (message.runes.length <= maxShortLength) return message;
     }
-    return _shortBody(null, lat, lng);
+    return _shortBody(null, lat, lng, isSos: isSos);
   }
 
-  static String _shortBody(String? name, double? lat, double? lng) {
-    final who = name == null ? shortText : 'أنا $name، $shortText';
+  static String _shortBody(
+    String? name,
+    double? lat,
+    double? lng, {
+    bool isSos = false,
+  }) {
+    final text = isSos ? sosShortText : shortText;
+    final who = name == null ? text : 'أنا $name، $text';
     if (lat == null || lng == null) return who;
 
     return '$who https://maps.google.com/?q=${_round(lat)},${_round(lng)}';

@@ -34,7 +34,7 @@ const List<String> onboardingLocations = [
 ];
 
 /// The routes that stay open while no trip is running.
-const List<String> extraLocations = ['/settings'];
+const List<String> extraLocations = ['/settings', '/contacts'];
 
 /// The simulated call. It opens over a running trip and never changes it.
 const String fakeCallLocation = '/fake-call';
@@ -53,10 +53,9 @@ String routeForStart(TripState state, bool onboardingDone, String location) {
   }
   if (startable && extraLocations.contains(location)) return location;
   // The call is opened from the trip, so it stays open while the trip runs.
-  // A call that is on screen when the time is over closes to the arrival
-  // check, because the state then keeps its own route.
-  if (location == fakeCallLocation &&
-      (state is TripActive || state is TripArrivalPending)) {
+  // When the time is over the app leaves the call for the arrival check, so
+  // the ringtone stops and the alert is never hidden behind the call.
+  if (location == fakeCallLocation && state is TripActive) {
     return location;
   }
   return normal;

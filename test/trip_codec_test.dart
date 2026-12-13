@@ -101,6 +101,28 @@ void main() {
     );
   });
 
+  test('codec: the sos flag survives a roundtrip', () {
+    final endsAt = DateTime.utc(2026, 12, 11, 12);
+
+    final back = TripCodec.decode(
+      TripCodec.encode(TripEscalated(endsAt: endsAt, isSos: true)),
+    );
+
+    expect(back, TripEscalated(endsAt: endsAt, isSos: true));
+    expect((back as TripEscalated).isSos, isTrue);
+  });
+
+  test('codec: an old escalated record reads as a normal alert', () {
+    final endsAt = DateTime.utc(2026, 12, 11, 12);
+    final back = TripCodec.decode({
+      'type': 'escalated',
+      'endsAt': endsAt.toIso8601String(),
+    });
+
+    expect(back, TripEscalated(endsAt: endsAt));
+    expect((back as TripEscalated).isSos, isFalse);
+  });
+
   test('codec: escalated roundtrip keeps endsAt', () {
     final back = TripCodec.decode(
       TripCodec.encode(TripEscalated(endsAt: endsAt)),

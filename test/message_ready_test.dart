@@ -204,6 +204,9 @@ void main() {
     );
     expect(tester.takeException(), isNull);
 
+    // The send buttons wait for the location, 8 seconds at most.
+    await tester.pump(const Duration(seconds: 9));
+
     // Open the messages app for the only contact.
     await tester.ensureVisible(find.text('رسالة SMS'));
     await tester.pump();
@@ -240,6 +243,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('sos alert: the alert and ready screens use the SOS wording', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await controller.startTrip();
+      await controller.escalate(isSos: true);
+    });
+
+    final opened = <Uri>[];
+    Future<bool> fakeLaunch(Uri uri) async {
+      opened.add(uri);
+      return true;
+    }
+
+    await pumpScreen(
+      tester,
+      EscalationScreen(
+        controller: controller,
+        contactsStore: contactsStore,
+        settingsStore: settingsStore,
+        internetCheck: FakeInternetCheck(online: true),
+        launchLink: fakeLaunch,
+      ),
+      const Size(360, 800),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    // The send buttons wait for the location, 8 seconds at most.
+    await tester.pump(const Duration(seconds: 9));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('طلب استغاثة'), findsOneWidget);
+    expect(find.textContaining('دوست زرار الاستغاثة'), findsOneWidget);
+    expect(find.textContaining('مشواري خلص'), findsNothing);
+
+    await tester.ensureVisible(find.text('رسالة SMS'));
+    await tester.pump();
+    await tester.tap(find.text('رسالة SMS'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('رسالة الاستغاثة جاهزة في الرسائل'), findsOneWidget);
+    expect(find.textContaining('مشواري خلص'), findsNothing);
+
+    final body = Uri.decodeComponent(
+      opened.single.query.substring('body='.length),
+    );
+    expect(body, EscalationMessage.buildShort(name: 'فاطمة', isSos: true));
+  });
+
   testWidgets('message ready: a failed open stays on the alert screen', (
     tester,
   ) async {
@@ -259,6 +312,7 @@ void main() {
       ),
       const Size(360, 800),
     );
+    await tester.pump(const Duration(seconds: 9));
 
     await tester.ensureVisible(find.text('رسالة SMS'));
     await tester.pump();

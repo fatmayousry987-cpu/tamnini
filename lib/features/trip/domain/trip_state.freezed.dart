@@ -129,14 +129,14 @@ return escalated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)?  active,TResult Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult Function()?  confirmed,TResult Function( DateTime endsAt)?  escalated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)?  active,TResult Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult Function()?  confirmed,TResult Function( DateTime endsAt,  bool isSos)?  escalated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TripIdle() when idle != null:
 return idle();case TripActive() when active != null:
 return active(_that.endsAt,_that.startedAt,_that.isDemo);case TripArrivalPending() when arrivalPending != null:
 return arrivalPending(_that.endsAt,_that.startedAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed() when confirmed != null:
 return confirmed();case TripEscalated() when escalated != null:
-return escalated(_that.endsAt);case _:
+return escalated(_that.endsAt,_that.isSos);case _:
   return orElse();
 
 }
@@ -154,14 +154,14 @@ return escalated(_that.endsAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)  active,required TResult Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)  arrivalPending,required TResult Function()  confirmed,required TResult Function( DateTime endsAt)  escalated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)  active,required TResult Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)  arrivalPending,required TResult Function()  confirmed,required TResult Function( DateTime endsAt,  bool isSos)  escalated,}) {final _that = this;
 switch (_that) {
 case TripIdle():
 return idle();case TripActive():
 return active(_that.endsAt,_that.startedAt,_that.isDemo);case TripArrivalPending():
 return arrivalPending(_that.endsAt,_that.startedAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed():
 return confirmed();case TripEscalated():
-return escalated(_that.endsAt);}
+return escalated(_that.endsAt,_that.isSos);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -175,14 +175,14 @@ return escalated(_that.endsAt);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)?  active,TResult? Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult? Function()?  confirmed,TResult? Function( DateTime endsAt)?  escalated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( DateTime endsAt,  DateTime? startedAt,  bool isDemo)?  active,TResult? Function( DateTime endsAt,  DateTime? startedAt,  DateTime? graceEndsAt,  bool isDemo)?  arrivalPending,TResult? Function()?  confirmed,TResult? Function( DateTime endsAt,  bool isSos)?  escalated,}) {final _that = this;
 switch (_that) {
 case TripIdle() when idle != null:
 return idle();case TripActive() when active != null:
 return active(_that.endsAt,_that.startedAt,_that.isDemo);case TripArrivalPending() when arrivalPending != null:
 return arrivalPending(_that.endsAt,_that.startedAt,_that.graceEndsAt,_that.isDemo);case TripConfirmed() when confirmed != null:
 return confirmed();case TripEscalated() when escalated != null:
-return escalated(_that.endsAt);case _:
+return escalated(_that.endsAt,_that.isSos);case _:
   return null;
 
 }
@@ -404,10 +404,11 @@ String toString() {
 
 
 class TripEscalated implements TripState {
-  const TripEscalated({required this.endsAt});
+  const TripEscalated({required this.endsAt, this.isSos = false});
   
 
  final  DateTime endsAt;
+@JsonKey() final  bool isSos;
 
 /// Create a copy of TripState
 /// with the given fields replaced by the non-null parameter values.
@@ -419,18 +420,18 @@ $TripEscalatedCopyWith<TripEscalated> get copyWith => _$TripEscalatedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripEscalated&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripEscalated&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.isSos, isSos) || other.isSos == isSos));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,endsAt);
+    return Object.hash(runtimeType,endsAt,isSos);
 }
 
 @override
 String toString() {
-    return 'TripState.escalated(endsAt: $endsAt)';
+    return 'TripState.escalated(endsAt: $endsAt, isSos: $isSos)';
 }
 
 
@@ -441,7 +442,7 @@ abstract mixin class $TripEscalatedCopyWith<$Res> implements $TripStateCopyWith<
   factory $TripEscalatedCopyWith(TripEscalated value, $Res Function(TripEscalated) _then) = _$TripEscalatedCopyWithImpl;
 @useResult
 $Res call({
- DateTime endsAt
+ DateTime endsAt, bool isSos
 });
 
 
@@ -458,10 +459,11 @@ class _$TripEscalatedCopyWithImpl<$Res>
 
 /// Create a copy of TripState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? endsAt = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? endsAt = null,Object? isSos = null,}) {
   return _then(TripEscalated(
 endsAt: null == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,isSos: null == isSos ? _self.isSos : isSos // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

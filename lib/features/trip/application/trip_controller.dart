@@ -128,9 +128,12 @@ class TripController extends ChangeNotifier {
     }
   }
 
-  /// Opens the alert.
-  Future<void> escalate() async {
-    await _apply(TripTransitions.escalate(_state));
+  /// Opens the alert. [isSos] picks the SOS wording. A second call when the
+  /// alert is already open does nothing.
+  Future<void> escalate({bool isSos = false}) async {
+    final current = _state;
+    if (current is! TripActive && current is! TripArrivalPending) return;
+    await _apply(TripTransitions.escalate(current, isSos: isSos));
     await _scheduler.cancelArrivalCheck();
   }
 

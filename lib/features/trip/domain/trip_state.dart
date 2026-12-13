@@ -22,5 +22,10 @@ sealed class TripState with _$TripState {
 
   const factory TripState.confirmed() = TripConfirmed;
 
-  const factory TripState.escalated({required DateTime endsAt}) = TripEscalated;
+  /// [isSos] is true when she pressed the SOS button. The alert then uses the
+  /// SOS wording, not the arrival-timeout wording.
+  const factory TripState.escalated({
+    required DateTime endsAt,
+    @Default(false) bool isSos,
+  }) = TripEscalated;
 }

@@ -22,6 +22,7 @@ class MessageReadyScreen extends StatelessWidget {
     required this.message,
     required this.onOpenAgain,
     required this.onHome,
+    this.isSos = false,
   });
 
   static const Key againKey = ValueKey<String>('message-ready-again');
@@ -36,10 +37,17 @@ class MessageReadyScreen extends StatelessWidget {
   final VoidCallback onOpenAgain;
   final VoidCallback onHome;
 
+  /// True when the alert came from the SOS button.
+  final bool isSos;
+
   bool get _isWhatsApp => channel == SendChannel.whatsapp;
 
-  String get title =>
-      _isWhatsApp ? 'الرسالة جاهزة في واتساب' : 'الرسالة جاهزة في الرسائل';
+  String get title {
+    final app = _isWhatsApp ? 'واتساب' : 'الرسائل';
+    return isSos
+        ? 'رسالة الاستغاثة جاهزة في $app'
+        : 'الرسالة جاهزة في $app';
+  }
 
   String get _appName => _isWhatsApp ? 'واتساب' : 'تطبيق الرسائل';
 
@@ -78,7 +86,10 @@ class MessageReadyScreen extends StatelessWidget {
           ),
           AppGap(AppSpacing.sm),
           Text(
-            'افتحي $_appName ودوسي إرسال بنفسك. إحنا مش بنبعت حاجة عنك.',
+            isSos
+                ? 'افتحي $_appName ودوسي إرسال بنفسك. حد محتاج يعرف إنك محتاجة '
+                      'مساعدة.'
+                : 'افتحي $_appName ودوسي إرسال بنفسك. إحنا مش بنبعت حاجة عنك.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.body.sp,

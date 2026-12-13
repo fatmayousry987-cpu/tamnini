@@ -77,6 +77,60 @@ void main() {
     }
   });
 
+  test('sos message: the arrival-timeout wording is not used', () {
+    final message = EscalationMessage.build(
+      name: 'فاطمة',
+      lat: 30.0444,
+      lng: 31.2357,
+      isSos: true,
+    );
+
+    expect(
+      message.startsWith('أنا فاطمة، ${EscalationMessage.sosText}'),
+      isTrue,
+    );
+    expect(message.contains('دوست زرار الاستغاثة'), isTrue);
+    expect(message.contains('محتاجة مساعدة دلوقتي'), isTrue);
+    expect(message.contains('مشواري خلص'), isFalse);
+    expect(
+      message.contains('https://maps.google.com/?q=30.0444,31.2357'),
+      isTrue,
+    );
+    expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
+  });
+
+  test('sos short sms: one segment, and the name goes first when long', () {
+    final short = EscalationMessage.buildShort(
+      name: 'فاطمة',
+      lat: 30.0444,
+      lng: 31.2357,
+      isSos: true,
+    );
+
+    expect(short.contains('مشواري خلص'), isFalse);
+    expect(short.contains('محتاجة مساعدة دلوقتي'), isTrue);
+    expect(short.contains('https://maps.google.com/?q=30.0444,31.2357'), isTrue);
+    // The whole SOS short text plus the link and the name is over 70 characters,
+    // so the name goes first, as the rule says.
+    expect(short.startsWith(EscalationMessage.sosShortText), isTrue);
+    expect(short.contains('فاطمة'), isFalse);
+  });
+
+  test('sos: no forbidden wording', () {
+    final messages = [
+      EscalationMessage.build(name: 'فاطمة', isSos: true),
+      EscalationMessage.build(isSos: true),
+      EscalationMessage.buildShort(name: 'فاطمة', isSos: true),
+      EscalationMessage.buildShort(isSos: true),
+    ];
+
+    for (final message in messages) {
+      for (final word in forbidden) {
+        expect(message.contains(word), isFalse);
+      }
+    }
+  });
+
   test('sms uri: body is percent encoded with no plus signs', () {
     const phone = '01000000000';
     final body = EscalationMessage.build(lat: 30.0444, lng: 31.2357);

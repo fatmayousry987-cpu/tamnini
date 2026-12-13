@@ -52,16 +52,29 @@ void main() {
       routeForStart(TripActive(endsAt: endsAt), true, fakeCallLocation),
       fakeCallLocation,
     );
-    // A call on screen when the time is over keeps its own screen, and
-    // closing it goes to the arrival check.
+    // When the time is over the app leaves the call for the arrival check, so
+    // the ringtone stops and the alert is not hidden behind the call.
     expect(
-      routeForStart(TripArrivalPending(endsAt: endsAt), true, fakeCallLocation),
-      '/fake-call',
+      routeForStart(
+        TripArrivalPending(endsAt: endsAt),
+        true,
+        fakeCallLocation,
+      ),
+      '/arrival-check',
     );
     expect(routeForStart(TripEscalated(endsAt: endsAt), true, '/fake-call'), '/escalation');
 
     // Without a trip the call is not reachable.
     expect(routeForStart(const TripIdle(), true, fakeCallLocation), '/');
+  });
+
+  test('start route: the contacts page stays open on an idle trip', () {
+    // The start screen sends her here when no contact is saved.
+    expect(routeForStart(const TripIdle(), true, '/contacts'), '/contacts');
+    expect(
+      routeForStart(const TripConfirmed(), true, '/contacts'),
+      '/contacts',
+    );
   });
 
   test('start route: settings stays open on an idle trip', () {

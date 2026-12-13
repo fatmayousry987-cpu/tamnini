@@ -1,5 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,6 +16,7 @@ import '../../contacts/data/contacts_store.dart';
 import '../../contacts/domain/contact.dart';
 import '../../settings/data/settings_store.dart';
 import '../../trip/application/trip_controller.dart';
+import '../../trip/domain/trip_state.dart';
 import '../data/internet_check.dart';
 import '../domain/escalation_message.dart';
 import 'message_ready_screen.dart';
@@ -69,20 +72,54 @@ class _EscalationScreenState extends State<EscalationScreen> {
   Contact? _readyContact;
   SendChannel? _readyChannel;
 
+  /// The hard 8 second cap on the location lookup.
+  Timer? _locationTimer;
+
   String get _name => widget.settingsStore.userName;
 
-  String get _message =>
-      EscalationMessage.build(name: _name, lat: _lat, lng: _lng);
+  /// True when the alert came from the SOS button, so the SOS text shows.
+  bool get _isSos {
+    final state = widget.controller.state;
+    return state is TripEscalated && state.isSos;
+  }
 
-  String get _shortMessage =>
-      EscalationMessage.buildShort(name: _name, lat: _lat, lng: _lng);
+  /// Every send button waits for the location, for 8 seconds at most.
+  bool get _locationPending => _status == _LocationStatus.loading;
+
+  String get _message => EscalationMessage.build(
+    name: _name,
+    lat: _lat,
+    lng: _lng,
+    isSos: _isSos,
+  );
+
+  String get _shortMessage => EscalationMessage.buildShort(
+    name: _name,
+    lat: _lat,
+    lng: _lng,
+    isSos: _isSos,
+  );
 
   @override
   void initState() {
     super.initState();
     _contacts = widget.contactsStore.loadAll();
+    // The send buttons wait for the location, for 8 seconds at most.
+    _locationTimer = Timer(const Duration(seconds: 8), _onLocationTimeout);
     _loadLocation();
     _checkInternet();
+  }
+
+  @override
+  void dispose() {
+    _locationTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onLocationTimeout() {
+    if (!mounted) return;
+    if (_status != _LocationStatus.loading) return;
+    setState(() => _status = _LocationStatus.unavailable);
   }
 
   Future<void> _checkInternet() async {
@@ -92,50 +129,52 @@ class _EscalationScreenState extends State<EscalationScreen> {
     setState(() => _online = online);
   }
 
-  Future<void> _loadLocation() async {
-    try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        _finishLocation();
-        return;
-      }
-
-      Position? position;
-      try {
-        position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 8),
-          ),
-        ).timeout(const Duration(seconds: 8));
-      } catch (_) {
-        position = null;
-      }
-
-      position ??= await Geolocator.getLastKnownPosition();
-      if (position == null) {
-        _finishLocation();
-        return;
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _lat = position!.latitude;
-        _lng = position.longitude;
-        _status = _LocationStatus.ready;
-      });
-    } catch (_) {
-      _finishLocation();
+  /// The location, or null when there is none. Never runs longer than 8 s.
+  Future<Position?> _resolveLocation() async {
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
     }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return null;
+    }
+
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 8),
+        ),
+      );
+    } catch (_) {
+      // Fall back to the last known position.
+    }
+    return Geolocator.getLastKnownPosition();
   }
 
-  void _finishLocation() {
+  /// The whole lookup is cut after 8 seconds, so the send buttons never wait
+  /// longer than that. After the cut the message goes without a location.
+  Future<void> _loadLocation() async {
+    Position? position;
+    try {
+      position = await _resolveLocation();
+    } catch (_) {
+      position = null;
+    }
+
     if (!mounted) return;
-    setState(() => _status = _LocationStatus.unavailable);
+    setState(() {
+      _locationTimer?.cancel();
+      if (position == null) {
+        // The timeout may already have set this; it is the same answer.
+        _status = _LocationStatus.unavailable;
+        return;
+      }
+      _lat = position.latitude;
+      _lng = position.longitude;
+      _status = _LocationStatus.ready;
+    });
   }
 
   String get _locationText {
@@ -146,8 +185,10 @@ class _EscalationScreenState extends State<EscalationScreen> {
     };
   }
 
+  SendChannel get _preferredChannel => preferredChannel(online: _online ?? false);
+
   bool get _whatsappPreferred =>
-      preferredChannel(online: _online ?? false) == SendChannel.whatsapp;
+      _preferredChannel == SendChannel.whatsapp;
 
   Future<bool> _launch(Uri uri) => widget.launchLink(uri);
 
@@ -189,6 +230,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
     return MessageReadyScreen(
       contact: contact,
       channel: channel,
+      isSos: _isSos,
       message: channel == SendChannel.whatsapp ? _message : _shortMessage,
       onOpenAgain: () => _openChannel(contact, channel),
       onHome: widget.controller.reset,
@@ -246,7 +288,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
           ),
           AppGap(AppSpacing.xl),
           Text(
-            'محتاجين نطمّن عليكي',
+            _isSos ? 'طلب استغاثة' : 'محتاجين نطمّن عليكي',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppText.title.sp,
@@ -323,6 +365,7 @@ class _EscalationScreenState extends State<EscalationScreen> {
                       child: _ContactRow(
                         contact: contact,
                         whatsappPreferred: _whatsappPreferred,
+                        enabled: !_locationPending,
                         onWhatsApp: () =>
                             _openChannel(contact, SendChannel.whatsapp),
                         onSms: () => _openChannel(contact, SendChannel.sms),
@@ -341,7 +384,22 @@ class _EscalationScreenState extends State<EscalationScreen> {
             ),
           ],
           AppGap(AppSpacing.xl),
-          AppPrimaryButton(label: 'نسخ الرسالة', onPressed: _copy),
+          if (_contacts.isNotEmpty)
+            if (_locationPending)
+              const AppSecondaryButton(
+                label: 'جاري تحديد الموقع…',
+                onPressed: null,
+              )
+            else
+              AppPrimaryButton(
+                label: _preferredChannel == SendChannel.whatsapp
+                    ? 'إرسال على واتساب'
+                    : 'إرسال برسالة SMS',
+                onPressed: () =>
+                    _openChannel(_contacts.first, _preferredChannel),
+              ),
+          AppGap(AppSpacing.md),
+          AppSecondaryButton(label: 'نسخ الرسالة', onPressed: _copy),
           AppGap(AppSpacing.md),
           TextButton(
             onPressed: widget.controller.reset,
@@ -353,17 +411,20 @@ class _EscalationScreenState extends State<EscalationScreen> {
   }
 }
 
-/// One contact with the two channels. Both buttons always work.
+/// One contact with the two channels. Both buttons work once the location
+/// is known, or gives up after 8 seconds.
 class _ContactRow extends StatelessWidget {
   const _ContactRow({
     required this.contact,
     required this.whatsappPreferred,
+    required this.enabled,
     required this.onWhatsApp,
     required this.onSms,
   });
 
   final Contact contact;
   final bool whatsappPreferred;
+  final bool enabled;
   final VoidCallback onWhatsApp;
   final VoidCallback onSms;
 
@@ -403,19 +464,19 @@ class _ContactRow extends StatelessWidget {
           children: [
             Expanded(
               child: _ChannelButton(
-                label: 'واتساب',
+                label: enabled ? 'واتساب' : _waitLabel,
                 icon: Icons.chat_outlined,
                 filled: whatsappPreferred,
-                onPressed: onWhatsApp,
+                onPressed: enabled ? onWhatsApp : null,
               ),
             ),
             SizedBox(width: AppSpacing.sm.w),
             Expanded(
               child: _ChannelButton(
-                label: 'رسالة SMS',
+                label: enabled ? 'رسالة SMS' : _waitLabel,
                 icon: Icons.sms_outlined,
                 filled: !whatsappPreferred,
-                onPressed: onSms,
+                onPressed: enabled ? onSms : null,
               ),
             ),
           ],
@@ -424,6 +485,8 @@ class _ContactRow extends StatelessWidget {
     );
   }
 }
+
+const String _waitLabel = 'جاري تحديد الموقع…';
 
 class _ChannelButton extends StatelessWidget {
   const _ChannelButton({
@@ -436,7 +499,7 @@ class _ChannelButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool filled;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

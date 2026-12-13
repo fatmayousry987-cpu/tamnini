@@ -1,4 +1,10 @@
 import '../../../core/time/clock.dart';
+import 'trip_state.dart';
+
+/// True when a running trip reached its end time. The end time is the truth,
+/// so a check from any screen gives the same answer.
+bool isActiveTripDue(TripState state, DateTime nowUtc) =>
+    state is TripActive && !nowUtc.isBefore(state.endsAt.toUtc());
 
 /// Time math for a trip. Pure Dart, the time comes from the injected [Clock].
 class TripClock {

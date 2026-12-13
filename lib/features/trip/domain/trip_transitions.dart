@@ -74,11 +74,11 @@ abstract final class TripTransitions {
     };
   }
 
-  /// Opens the alert screen.
-  static TripState escalate(TripState current) {
+  /// Opens the alert screen. [isSos] keeps the reason for the alert.
+  static TripState escalate(TripState current, {bool isSos = false}) {
     return switch (current) {
       TripActive(:final endsAt) || TripArrivalPending(:final endsAt) =>
-        TripEscalated(endsAt: endsAt.toUtc()),
+        TripEscalated(endsAt: endsAt.toUtc(), isSos: isSos),
       _ => throw StateError('Cannot escalate from $current'),
     };
   }

@@ -10,6 +10,7 @@ abstract final class TripCodec {
   static const String startedAtKey = 'startedAt';
   static const String graceEndsAtKey = 'graceEndsAt';
   static const String isDemoKey = 'isDemo';
+  static const String isSosKey = 'isSos';
 
   static const String idleType = 'idle';
   static const String activeType = 'active';
@@ -44,9 +45,10 @@ abstract final class TripCodec {
           isDemoKey: isDemo,
         },
       TripConfirmed() => {typeKey: confirmedType},
-      TripEscalated(:final endsAt) => {
+      TripEscalated(:final endsAt, :final isSos) => {
         typeKey: escalatedType,
         endsAtKey: endsAt.toUtc().toIso8601String(),
+        isSosKey: isSos,
       },
     };
   }
@@ -89,7 +91,8 @@ abstract final class TripCodec {
         );
       case escalatedType:
         if (endsAt == null) return const TripIdle();
-        return TripEscalated(endsAt: endsAt);
+        // An old record has no isSos, so it reads as a normal alert.
+        return TripEscalated(endsAt: endsAt, isSos: raw[isSosKey] == true);
       default:
         return const TripIdle();
     }

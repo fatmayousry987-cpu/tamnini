@@ -232,6 +232,8 @@ void main() {
         final check = FakeInternetCheck(online: online);
         for (final size in _sizes) {
           await pumpScreen(tester, escalationScreen(check), size);
+          // The send buttons wait for the location, 8 seconds at most.
+          await tester.pump(const Duration(seconds: 9));
           expect(
             tester.takeException(),
             isNull,

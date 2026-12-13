@@ -1,5 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import 'features/contacts/data/contacts_store.dart';
 import 'features/notifications/domain/notification_scheduler.dart';
 import 'features/settings/data/settings_store.dart';
 import 'features/trip/application/trip_controller.dart';
+import 'features/trip/domain/trip_clock.dart';
 
 class TamanniApp extends StatefulWidget {
   const TamanniApp({
@@ -36,6 +39,9 @@ class TamanniApp extends StatefulWidget {
 class _TamanniAppState extends State<TamanniApp> with WidgetsBindingObserver {
   late final GoRouter _router;
 
+  /// Runs on every screen, so the end of the trip shows even during a call.
+  Timer? _dueTimer;
+
   @override
   void initState() {
     super.initState();
@@ -47,13 +53,27 @@ class _TamanniAppState extends State<TamanniApp> with WidgetsBindingObserver {
       notifications: widget.notifications,
       clock: widget.clock,
     );
+    _dueTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _checkDue(),
+    );
   }
 
   @override
   void dispose() {
+    _dueTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     super.dispose();
+  }
+
+  /// The app level check. It reads `endsAt` from the state, not a counter, so
+  /// the arrival check happens on any screen, including the fake call.
+  void _checkDue() {
+    if (!isActiveTripDue(widget.controller.state, widget.clock.nowUtc())) {
+      return;
+    }
+    unawaited(widget.controller.onDue());
   }
 
   @override

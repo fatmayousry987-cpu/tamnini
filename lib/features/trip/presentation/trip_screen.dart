@@ -89,7 +89,7 @@ class _TripScreenState extends State<TripScreen>
   void _onHoldStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
     _hold.reset();
-    widget.controller.escalate();
+    widget.controller.escalate(isSos: true);
   }
 
   @override
@@ -125,6 +125,7 @@ class _TripScreenState extends State<TripScreen>
                     hold: _hold,
                     onHoldStart: _startHold,
                     onHoldEnd: _cancelHold,
+                    onActivate: () => widget.controller.escalate(isSos: true),
                   ),
                 ),
                 AppGap(AppSpacing.sm),
