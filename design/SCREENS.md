@@ -218,7 +218,7 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
   The maps link follows on its own line.
 - When the name is empty, the text starts with "مشواري خلص ومأكدتش إني وصلت. اتصلي بيا، ولو ما رديتش شوفي موقعي."
 - SOS text: "أنا {name}، دوست زرار الاستغاثة وأنا محتاجة مساعدة دلوقتي. اتصلي بيا فوراً، ولو ما رديتش شوفي موقعي." then the maps link.
-- SOS short SMS: "محتاجة مساعدة دلوقتي. اتصلي بيا فوراً." then the maps link. The name goes first when the whole text is over 70 characters.
+- SOS short SMS: "محتاجة مساعدة. اتصلي بيا." then the maps link. It stays in one SMS segment with a five-decimal link. The name is dropped first when the whole text is over 70 characters.
 - Short SMS: "أنا {name}، مأكدتش وصولي. اتصلي بيا." then the maps link.
 - The short SMS keeps the name only when the whole text stays inside one
   segment (70 characters). A long name is dropped, so the text never splits.

@@ -17,7 +17,10 @@ abstract final class EscalationMessage {
   static const String shortText = 'مأكدتش وصولي. اتصلي بيا.';
 
   /// The one-line SOS text of the short SMS, after the name.
-  static const String sosShortText = 'محتاجة مساعدة دلوقتي. اتصلي بيا فوراً.';
+  ///
+  /// With the five-decimal link the whole SMS is 70 characters, so it stays in
+  /// one segment even when the name is dropped.
+  static const String sosShortText = 'محتاجة مساعدة. اتصلي بيا.';
 
   /// One SMS segment. The short message never grows past this.
   static const int maxShortLength = 70;

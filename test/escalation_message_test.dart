@@ -99,7 +99,7 @@ void main() {
     expect(message.endsWith('رسالة من تطبيق طمّنيني'), isTrue);
   });
 
-  test('sos short sms: one segment, and the name goes first when long', () {
+  test('sos short sms: the name is dropped first when long', () {
     final short = EscalationMessage.buildShort(
       name: 'فاطمة',
       lat: 30.0444,
@@ -108,12 +108,30 @@ void main() {
     );
 
     expect(short.contains('مشواري خلص'), isFalse);
-    expect(short.contains('محتاجة مساعدة دلوقتي'), isTrue);
+    expect(short.contains('محتاجة مساعدة'), isTrue);
     expect(short.contains('https://maps.google.com/?q=30.0444,31.2357'), isTrue);
-    // The whole SOS short text plus the link and the name is over 70 characters,
-    // so the name goes first, as the rule says.
+    // The name makes the SMS longer than one segment, so it goes first.
     expect(short.startsWith(EscalationMessage.sosShortText), isTrue);
     expect(short.contains('فاطمة'), isFalse);
+  });
+
+  test('sos short sms: one segment with a five-decimal location', () {
+    final short = EscalationMessage.buildShort(
+      lat: 30.04442,
+      lng: 31.23571,
+      isSos: true,
+    );
+
+    expect(
+      short,
+      '${EscalationMessage.sosShortText} '
+      'https://maps.google.com/?q=30.04442,31.23571',
+    );
+    expect(short.length, lessThanOrEqualTo(EscalationMessage.maxShortLength));
+    expect(
+      short.runes.length,
+      lessThanOrEqualTo(EscalationMessage.maxShortLength),
+    );
   });
 
   test('sos: no forbidden wording', () {
