@@ -13,23 +13,17 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  intl: any
 
-  # State management
-  flutter_riverpod: ^3.5.0
-  riverpod_annotation: ^4.0.8
   freezed_annotation: ^3.1.0
 
   # Navigation
-  go_router: any
+  go_router: ^18.2.0
 
   # Storage
-  hive: any
-  hive_flutter: any
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
-  # Map and location
-  flutter_map: ^8.4.0
-  latlong2: ^0.10.1
+  # Location
   geolocator: ^14.2.0
 
   # Notifications and links
@@ -44,8 +38,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.17.1
-  riverpod_generator: any
-  freezed: any
+  freezed: ^4.0.3
 
 flutter:
   uses-material-design: true

@@ -86,7 +86,6 @@ class LocalNotificationScheduler implements NotificationScheduler {
 
     // A time in the past cannot be scheduled, so show it now.
     if (!endsAt.isAfter(_clock.nowUtc())) {
-      debugPrint('Notification: endsAt is not in the future, showing now');
       await _plugin.show(
         id: arrivalCheckId,
         title: NotificationTexts.title,
@@ -96,18 +95,12 @@ class LocalNotificationScheduler implements NotificationScheduler {
       return;
     }
 
+    // Without the exact alarm permission the phone batches the alarm, so the
+    // reminder can arrive late.
     final canBeExact = await canScheduleExactly();
     final mode = canBeExact
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
-    debugPrint(
-      'Notification: arrival check scheduled in '
-      '${canBeExact ? 'exact' : 'inexact'} mode',
-    );
-    if (!canBeExact) {
-      // The phone batches inexact alarms, so the reminder can arrive late.
-      debugPrint('Notification: exact alarms are not allowed on this phone');
-    }
 
     await _plugin.zonedSchedule(
       id: arrivalCheckId,

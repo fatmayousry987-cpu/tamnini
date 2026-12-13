@@ -81,8 +81,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     var allowed = false;
     try {
       allowed = await widget.notifications.requestPermissions();
-    } catch (error) {
-      debugPrint('Notification permission request failed: $error');
+    } catch (_) {
       allowed = false;
     }
     if (!mounted) return;
@@ -93,8 +92,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
     var allowed = false;
     try {
       allowed = await widget.notifications.requestExactAlarmPermission();
-    } catch (error) {
-      debugPrint('Exact alarm permission request failed: $error');
+    } catch (_) {
       allowed = false;
     }
     if (!mounted) return;
@@ -111,8 +109,7 @@ class _PermissionsScreenState extends State<PermissionsScreen>
       allowed =
           permission == LocationPermission.always ||
           permission == LocationPermission.whileInUse;
-    } catch (error) {
-      debugPrint('Location permission request failed: $error');
+    } catch (_) {
       allowed = false;
     }
     if (!mounted) return;

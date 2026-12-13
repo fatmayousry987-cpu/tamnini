@@ -148,21 +148,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<bool> _requestNotifications() async {
     try {
       return await widget.notifications.requestPermissions();
-    } catch (error) {
-      debugPrint('Notification permission request failed: $error');
+    } catch (_) {
+      // The trip starts even when the answer is unknown.
       return true;
     }
   }
 
   Future<void> _requestLocationPermission() async {
     try {
-      var permission = await Geolocator.checkPermission();
+      final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        debugPrint('Location permission: $permission');
+        await Geolocator.requestPermission();
       }
-    } catch (error) {
-      debugPrint('Location permission request failed: $error');
+    } catch (_) {
+      // Location is only for the message link. The trip starts anyway.
     }
   }
 

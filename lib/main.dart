@@ -1,7 +1,4 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 import 'app.dart';
@@ -22,10 +19,8 @@ Future<void> main() async {
   final notifications = LocalNotificationScheduler();
   try {
     await notifications.init();
-  } catch (error, stackTrace) {
+  } catch (_) {
     // The app must open even when notifications fail.
-    debugPrint('Notification init failed: $error');
-    debugPrintStack(stackTrace: stackTrace);
   }
 
   final settings = SettingsStore(HiveBoxes.settingsBox);
@@ -38,13 +33,11 @@ Future<void> main() async {
   await controller.restore();
 
   runApp(
-    ProviderScope(
-      child: TamanniApp(
-        controller: controller,
-        contactsStore: ContactsStore(HiveBoxes.contactsBox),
-        settingsStore: settings,
-        notifications: notifications,
-      ),
+    TamanniApp(
+      controller: controller,
+      contactsStore: ContactsStore(HiveBoxes.contactsBox),
+      settingsStore: settings,
+      notifications: notifications,
     ),
   );
 }

@@ -45,13 +45,6 @@ class TripCountdown extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              'دقيقة',
-              style: TextStyle(
-                fontSize: AppText.caption.sp,
-                color: context.colors.textMuted,
-              ),
-            ),
           ],
         ),
       ),

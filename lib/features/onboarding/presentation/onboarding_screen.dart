@@ -200,7 +200,7 @@ class _WelcomePage extends StatelessWidget {
         ),
         AppGap(AppSpacing.md),
         Text(
-          'رايحة فين؟ طفّي أهلك',
+          'رايحة فين؟ طمّني أهلك',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AppText.body.sp,
@@ -276,13 +276,15 @@ class _HowItWorksPage extends StatelessWidget {
         const _StepCard(
           number: '٢',
           title: 'أكدي إنك وصلتي',
-          body: 'لما العداد يخلص هنسألك: انكِ كويسة؟',
+          body: 'لما العداد يخلص هنسألك: إنتِ كويسة؟',
         ),
         AppGap(AppSpacing.md),
         const _StepCard(
           number: '٣',
           title: 'لو ماردتيش',
-          body: 'هنفتحلك شاشة فيها زرار واحد، تبعتيه لأهلك',
+          body:
+              'هنفتحلك شاشة فيها أهلك، ولكل واحد زرارين: واتساب والرسائل. '
+              'انتي اللي بتدوسي إرسال.',
         ),
         AppGap(AppSpacing.xl),
         Text(

@@ -296,8 +296,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 AppGap(AppSpacing.xs),
                 Text(
-                  'طمّنيني بيفتح واتساب لو فيه نت، أو تطبيق الرسائل لو مفيش نت. '
-                  'انتي اللي بتدوسي إرسال بنفسك.',
+                  'لكل جهة اتصال زرارين: واتساب والرسائل. واتساب محتاج نت، '
+                  'والرسائل بتشتغل من غير نت. انتي اللي بتختاري وتدوسي إرسال '
+                  'بنفسك.',
                   style: TextStyle(
                     fontSize: AppText.body.sp,
                     color: context.colors.textMuted,

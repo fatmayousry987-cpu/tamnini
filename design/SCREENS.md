@@ -42,20 +42,23 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
   needs at least one contact.
 - A running trip is never interrupted. /trip, /arrival-check and /escalation keep
   their own route.
-- /fake-call stays open while the trip is active or waiting for the arrival
-  check. Opening or closing it never changes the trip, and `endsAt` stays the
-  source of truth. Without a trip it falls back to the normal route of the
-  state.
+- /fake-call stays open only while the trip is active. The app checks `endsAt`
+  on every screen, once a second. When the time is over it leaves the call, so
+  the ringtone stops and the arrival check shows. Opening or closing the call
+  never changes the trip, and `endsAt` stays the source of truth. Without a
+  trip the call falls back to the normal route of the state.
+- /contacts and /settings stay open while no trip is running, because the start
+  screen sends her to /contacts when no contact is saved.
 
 ## Trip flow
 
-1. The user starts a trip on `/` and picks a duration. Demo mode uses 30 seconds. Normal mode uses 20 minutes.
+1. The user starts a trip on `/` and picks a duration. Demo mode uses 30 seconds. Normal mode uses 20 minutes. With no saved contact the start button shows "ضيفي جهة اتصال واحدة على الأقل" and opens /contacts, the same rule as the settings and the onboarding screens.
 2. The app shows `/trip` with the map and the countdown.
 3. If the user taps "وصلت بالسلامة", the trip ends and the app returns to `/`.
 4. When the countdown reaches zero, the app schedules a local notification for that moment. Tapping it opens `/arrival-check`. The app also goes there directly if it is open when the timer ends.
-5. On `/arrival-check`, the user taps "أيوه، وصلت" to end the trip, or waits. After 59 seconds with no answer, the app opens `/escalation`.
-6. On `/escalation`, the user taps the main button, which opens the SMS app with a ready message. The app does not send anything by itself.
-7. SOS: the user holds the SOS button on `/trip` for 3 seconds. This opens `/escalation` with the SOS message text.
+5. On `/arrival-check`, the user taps "أيوه، وصلت" to end the trip, or waits. After 59 seconds with no answer, the app opens `/escalation`. A build with `--dart-define=DEMO_MODE=true` uses 8 seconds, and the screen reads the same value.
+6. On `/escalation`, each contact has two buttons: واتساب and رسالة SMS. The main button sends to the first contact on the preferred channel: WhatsApp when there is internet, SMS when there is none. Every button opens the other app with a ready message. The app does not send anything by itself.
+7. SOS: the user holds the SOS button on `/trip` for 3 seconds. A finger that moves does not cancel the hold, and a screen reader can activate the button. SOS opens `/escalation` with `isSos`, so the SOS text shows.
 
 ## Screen details
 
@@ -64,20 +67,29 @@ Images are exported from Figma at 1x PNG and live in `design/`. The file names b
 - Title: "انتِ كويسة؟"
 - Main button: "أيوه، وصلت"
 - Secondary button: "لسه في الطريق · زوّدي الوقت"
-- Bottom strip: "هنفتحلك شاشة التنبيه بعد ٥٩ ثانية"
+- Bottom strip: "هنفتحلك شاشة التنبيه بعد ٥٩ ثانية". A demo build (`DEMO_MODE=true`) shows ٨.
 
 ### `/escalation` (08, temporary layout)
 
 - Title: "محتاجين نطمّن عليكي"
-- Subtitle: "المشوار خلص من ٣ دقايق، ومفيش تأكيد إنك وصلتي." (the number of minutes changes with the real elapsed time)
-- Main button: "افتحي الرسايل وابعتيلهم"
-- Secondary button: "أنا بخير، وقفي التنبيه"
-- Bottom strip: "مفيش إرسال تلقائي، انتي اللي بتدوسي إرسال"
+- Location line: "جاري تحديد الموقع...", then "الموقع جاهز" or "الموقع مش متاح".
+- Every send button shows "جاري تحديد الموقع…" and does nothing until the
+  location is known or the 8 second limit is over. Then the buttons work, and
+  the message goes without a link when there is no location.
+- One row per contact with two buttons: "واتساب" and "رسالة SMS". The
+  preferred channel is filled.
+- Main button: "إرسال على واتساب" or "إرسال برسالة SMS", for the first contact
+  on the preferred channel.
+- Secondary button: "نسخ الرسالة"
+- Text button: "إنهاء"
+- The footer pill "مفيش إرسال تلقائي، انتي اللي بتدوسي إرسال" is not on the
+  screen in this build. The copy rule still holds: nothing is sent by the app.
 
 **Messages-opened screen** (same route, after WhatsApp or the messages app
 opens):
 
 - Title: "الرسالة جاهزة في الرسائل". After WhatsApp opens: "الرسالة جاهزة في واتساب".
+  In SOS mode: "رسالة الاستغاثة جاهزة في الرسائل" (or واتساب).
 - Subtitle: "افتحي تطبيق الرسائل ودوسي إرسال بنفسك. إحنا مش بنبعت حاجة عنك."
   (the app name changes with the channel)
 - Card: "الرسالة لـ {contact name}", the number, then the message text.
@@ -89,8 +101,9 @@ opens):
 
 ### `/escalation` in SOS mode
 
-- Title: "محتاجة مساعدة دلوقتي"
-- Same buttons and the SOS message text.
+- Title: "طلب استغاثة"
+- Same buttons and the SOS message text. The arrival-timeout text is never used
+  here.
 
 ### `/onboarding` (O1, O2, O3)
 
@@ -98,7 +111,9 @@ opens):
 - Page one (O1): "طمّنيني", the shield, and "يلا نبدأ".
 - Page two (O2): "اسمك إيه؟", one field, and the note that the name stays on the
   phone. An empty field shows "اكتبي اسمك الأول". The name is saved in Hive.
-- Page three (O3): the three numbered steps, then "فهمت، نكمّل".
+- Page three (O3): the three numbered steps, then "فهمت، نكمّل". Step three
+  says that every contact has two buttons, واتساب and الرسائل, and that she
+  presses send herself.
 - "تخطّي" is on the top corner. It goes to /permissions and keeps a name she
   already typed.
 
@@ -135,8 +150,9 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
 - Card "جهات الاتصال": up to 3 saved contacts, in the same form as `/contacts`
   (`showContactForm`). Tap a row to edit it. The trash button deletes it. The
   last contact cannot be deleted: "لازم يفضل عندك جهة اتصال واحدة على الأقل".
-- Card "طريقة الإرسال": read-only. "طمّنيني بيفتح واتساب لو فيه نت، أو تطبيق
-  الرسائل لو مفيش نت. انتي اللي بتدوسي إرسال بنفسك."
+- Card "طريقة الإرسال": read-only. "لكل جهة اتصال زرارين: واتساب والرسائل.
+  واتساب محتاج نت، والرسائل بتشتغل من غير نت. انتي اللي بتختاري وتدوسي إرسال
+  بنفسك."
 - Card "مكالمة وهمية":
   - Row "اسم المكالمة الوهمية", subtitle "اللي هتظهر على الشاشة", with the
     current name (default "ماما"). Tap opens a bottom sheet with one field.
@@ -201,6 +217,8 @@ Reached from the gear on `/`. Title: "الإعدادات", subtitle "خلي طم
 - Main text: "أنا {name}، مشواري خلص ومأكدتش إني وصلت. اتصلي بيا، ولو ما رديتش شوفي موقعي."
   The maps link follows on its own line.
 - When the name is empty, the text starts with "مشواري خلص ومأكدتش إني وصلت. اتصلي بيا، ولو ما رديتش شوفي موقعي."
+- SOS text: "أنا {name}، دوست زرار الاستغاثة وأنا محتاجة مساعدة دلوقتي. اتصلي بيا فوراً، ولو ما رديتش شوفي موقعي." then the maps link.
+- SOS short SMS: "محتاجة مساعدة دلوقتي. اتصلي بيا فوراً." then the maps link. The name goes first when the whole text is over 70 characters.
 - Short SMS: "أنا {name}، مأكدتش وصولي. اتصلي بيا." then the maps link.
 - The short SMS keeps the name only when the whole text stays inside one
   segment (70 characters). A long name is dropped, so the text never splits.

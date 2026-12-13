@@ -36,7 +36,4 @@ class AppConfig {
 
   /// The native SMS sender stays off in the MVP.
   static const bool enableNativeSmsSender = false;
-
-  /// User agent name for OpenStreetMap tiles.
-  static const String osmUserAgentPackageName = 'com.tamnini.app';
 }
